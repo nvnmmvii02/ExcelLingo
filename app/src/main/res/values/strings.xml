@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">ExcelLingo</string>
+    <string name="course_badge">Excel ID</string>
+    <string name="nav_learn">Belajar</string>
+    <string name="nav_sandbox">Lab Excel</string>
+    <string name="nav_cheatsheet">Kamus Rumus</string>
+    <string name="nav_profile">Profil</string>
+    <string name="btn_check">PERIKSA</string>
+    <string name="btn_continue">LANJUTKAN</string>
+    <string name="btn_got_it">MENGERTI</string>
+    <string name="btn_start_quiz">MULAI LATIHAN SOAL →</string>
+    <string name="btn_hint">Petunjuk</string>
+    <string name="sound_on_msg">Efek suara diaktifkan</string>
+    <string name="sound_off_msg">Efek suara dimatikan</string>
+</resources>

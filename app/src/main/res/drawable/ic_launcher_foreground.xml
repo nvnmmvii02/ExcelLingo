@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Spreadsheet sheet silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,26H74C77.31,26 80,28.69 80,32V76C80,79.31 77.31,82 74,82H34C30.69,82 28,79.31 28,76V32C28,28.69 30.69,26 34,26Z" />
+    <!-- Top header bar inside sheet -->
+    <path
+        android:fillColor="#FFC800"
+        android:pathData="M34,26H74C77.31,26 80,28.69 80,32V38H28V32C28,28.69 30.69,26 34,26Z" />
+    <!-- Bold X mark for ExcelLingo -->
+    <path
+        android:fillColor="#107C41"
+        android:pathData="M41.5,46L48,46L54,55.5L60,46L66.5,46L57.5,59.5L67,74L60.5,74L54,63.8L47.5,74L41,74L50.5,59.5Z" />
+</vector>

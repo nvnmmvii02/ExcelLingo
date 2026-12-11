@@ -1,0 +1,3992 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#107C41" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ExcelLingo — Belajar Excel dari Nol Sampai Pivot Table</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Nunito (Mirip font bulat khas Duolingo) & JetBrains Mono (Untuk rumus Excel) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Nunito', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            duoGreen: '#58CC02',
+            duoGreenDark: '#46A302',
+            excelGreen: '#107C41',
+            excelGreenDark: '#0B5A2F',
+            duoBlue: '#1CB0F6',
+            duoBlueDark: '#1899D6',
+            duoGold: '#FFC800',
+            duoGoldDark: '#E5A500',
+            duoOrange: '#FF9600',
+            duoRed: '#FF4B4B',
+            duoRedDark: '#EA2B2B',
+            duoPurple: '#CE82FF',
+            duoPurpleDark: '#A55EEA',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #F3F6F4;
+      color: #3C3C3C;
+      overscroll-behavior-y: contain;
+    }
+
+    /* Tombol 3D Tactile Khas Duolingo */
+    .btn-duo {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+      user-select: none;
+    }
+    .btn-duo:active:not(:disabled) {
+      transform: translateY(3px);
+      border-bottom-width: 1px !important;
+      margin-top: 3px;
+    }
+
+    /* Animasi Pop & Shake */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.38s ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+
+    /* Grid Spreadsheet Styling */
+    .excel-grid-table th,
+    .excel-grid-table td {
+      border: 1px solid #D1D5DB;
+    }
+    .excel-cell-selected {
+      outline: 2.5px solid #107C41;
+      outline-offset: -2px;
+      background-color: #ECFDF5 !important;
+    }
+    .excel-cell-target {
+      outline: 2.5px dashed #1CB0F6;
+      outline-offset: -2px;
+      background-color: #F0F9FF !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-slate-200/80">
+
+  <!-- Container Utama Mobile-First (Optimal di HP Android & Rapi di Desktop) -->
+  <div id="app-shell" class="w-full max-w-md bg-white min-h-screen flex flex-col shadow-2xl relative overflow-x-hidden border-x border-slate-200">
+
+    <!-- ================= TOP HUD BAR (NYAWА, STREAK, PERMATA, XP) ================= -->
+    <header id="top-hud" class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-2 border-slate-100 px-3 py-2.5 flex items-center justify-between gap-1.5">
+      <!-- Badge Kursus -->
+      <button onclick="openToast('Kursus Aktif: Microsoft Excel (Pemula → Pivot Master)')" class="flex items-center gap-1.5 bg-emerald-50 border-2 border-emerald-200 px-2.5 py-1 rounded-xl active:scale-95 transition">
+        <span class="w-5 h-5 rounded bg-[#107C41] text-white font-black text-xs flex items-center justify-center shadow-sm">X</span>
+        <span class="text-xs font-extrabold text-emerald-800 hidden xs:inline">Excel ID</span>
+      </button>
+
+      <!-- Streak -->
+      <button onclick="showInfoModal('Runtunan Belajar (Streak)', 'Belajar minimal 1 level setiap hari untuk menjaga api runtunanmu tetap menyala! Konsistensi adalah kunci menguasai Excel.')" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-orange-50 transition">
+        <span class="text-lg">🔥</span>
+        <span id="hud-streak" class="font-extrabold text-sm text-orange-500">1</span>
+      </button>
+
+      <!-- XP -->
+      <button onclick="showInfoModal('Total Poin Pengalaman (XP)', 'Kumpulkan XP dari setiap pelajaran dan latihan rumus untuk naik peringkat dari Magang hingga Direktur Data!')" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-amber-50 transition">
+        <span class="text-lg">⚡</span>
+        <span id="hud-xp" class="font-extrabold text-sm text-amber-500">0</span>
+      </button>
+
+      <!-- Permata -->
+      <button onclick="openShopModal()" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-sky-50 transition">
+        <span class="text-lg">💎</span>
+        <span id="hud-gems" class="font-extrabold text-sm text-sky-500">100</span>
+      </button>
+
+      <!-- Nyawa (Hearts) -->
+      <button onclick="openShopModal()" class="flex items-center gap-1 px-2 py-1 rounded-xl hover:bg-rose-50 transition">
+        <span class="text-lg">❤️</span>
+        <span id="hud-hearts" class="font-extrabold text-sm text-rose-500">5</span>
+      </button>
+
+      <!-- Toggle Suara -->
+      <button id="btn-sound" onclick="toggleSound()" title="Suara Efek" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 text-sm">
+        🔊
+      </button>
+    </header>
+
+    <!-- ================= KONTEN UTAMA (DINAMIS PER TAB) ================= -->
+    <main id="main-content" class="flex-1 pb-24 overflow-y-auto">
+      <!-- Konten tab dirender via JavaScript -->
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION BAR (ANDROID STYLE) ================= -->
+    <nav id="bottom-nav" class="fixed bottom-0 w-full max-w-md bg-white border-t-2 border-slate-200 px-2 py-1.5 flex justify-around items-center z-30">
+      <button onclick="switchTab('learn')" id="nav-learn" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition">
+        <span class="text-xl mb-0.5">🗺️</span>
+        <span class="text-[11px] font-extrabold">Belajar</span>
+      </button>
+
+      <button onclick="switchTab('sandbox')" id="nav-sandbox" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition">
+        <span class="text-xl mb-0.5">📊</span>
+        <span class="text-[11px] font-extrabold">Lab Excel</span>
+      </button>
+
+      <button onclick="switchTab('cheatsheet')" id="nav-cheatsheet" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition">
+        <span class="text-xl mb-0.5">📖</span>
+        <span class="text-[11px] font-extrabold">Kamus Rumus</span>
+      </button>
+
+      <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition">
+        <span class="text-xl mb-0.5">🏆</span>
+        <span class="text-[11px] font-extrabold">Profil & APK</span>
+      </button>
+    </nav>
+
+    <!-- ================= LAYAR ARENA PELAJARAN (FULLSCREEN OVERLAY) ================= -->
+    <div id="lesson-overlay" class="fixed inset-0 z-50 bg-white flex flex-col max-w-md mx-auto hidden">
+      <!-- Header Pelajaran -->
+      <div class="px-4 py-3 flex items-center gap-3 border-b border-slate-100">
+        <button onclick="confirmExitLesson()" class="text-slate-400 hover:text-slate-600 font-black text-xl p-1">✕</button>
+        <!-- Progress Bar -->
+        <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+          <div id="lesson-progress-bar" class="h-full bg-[#58CC02] rounded-full transition-all duration-300 relative" style="width: 10%">
+            <div class="w-full h-1 bg-white/30 rounded-full"></div>
+          </div>
+        </div>
+        <!-- Hearts di Arena -->
+        <div class="flex items-center gap-1 font-extrabold text-rose-500 text-sm">
+          <span>❤️</span>
+          <span id="lesson-hearts">5</span>
+        </div>
+      </div>
+
+      <!-- Konten Soal Pelajaran -->
+      <div id="lesson-body" class="flex-1 overflow-y-auto px-4 py-4 pb-32">
+        <!-- Dirender dinamis oleh engine soal -->
+      </div>
+
+      <!-- Footer Tombol Cek / Feedback Bottom Sheet -->
+      <div id="lesson-footer" class="fixed bottom-0 w-full max-w-md bg-white border-t-2 border-slate-200 p-4 z-50 transition-colors duration-200">
+        <div id="feedback-banner" class="hidden mb-3">
+          <div class="flex items-start gap-2.5">
+            <div id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center font-black text-white shrink-0 mt-0.5">✓</div>
+            <div class="flex-1">
+              <h4 id="feedback-title" class="font-black text-base">Luar Biasa!</h4>
+              <p id="feedback-desc" class="text-xs font-semibold mt-0.5 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btn-hint" onclick="useHint()" class="btn-duo px-3.5 py-3.5 rounded-2xl bg-sky-50 text-sky-600 border-2 border-b-4 border-sky-200 font-extrabold text-sm shrink-0">
+            💡 Petunjuk
+          </button>
+          <button id="btn-check-answer" onclick="handlePrimaryLessonAction()" class="btn-duo flex-1 py-3.5 rounded-2xl bg-[#58CC02] text-white border-b-4 border-[#46A302] font-black text-base tracking-wide uppercase">
+            PERIKSA
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= MODAL UMUM & TOAST ================= -->
+    <div id="modal-backdrop" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden items-center justify-center p-4">
+      <div id="modal-box" class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border-2 border-slate-100 animate-pop">
+        <!-- Isi modal dinamis -->
+      </div>
+    </div>
+
+    <div id="toast-box" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90%] text-center">
+    </div>
+
+  </div>
+
+  <!-- =========================================================================
+       LOGIKA GAME, KURIKULUM LENGKAP, ENGINE RUMUS EXCEL & SIMULATOR PIVOT
+       ========================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. AUDIO SYNTHESIZER (WEB AUDIO API - TANPA FILE EKSTERNAL)
+    // =========================================================================
+    const SoundFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+      },
+      playTone(freq, type, duration, delay = 0, vol = 0.15) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      tap() {
+        this.playTone(520, 'sine', 0.06, 0, 0.08);
+      },
+      correct() {
+        this.playTone(523.25, 'triangle', 0.14, 0, 0.18);     // C5
+        this.playTone(659.25, 'triangle', 0.14, 0.09, 0.18);  // E5
+        this.playTone(783.99, 'triangle', 0.25, 0.18, 0.2);   // G5
+      },
+      wrong() {
+        this.playTone(220, 'sawtooth', 0.18, 0, 0.14);
+        this.playTone(175, 'sawtooth', 0.26, 0.14, 0.14);
+      },
+      levelComplete() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, idx * 0.11, 0.2);
+        });
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.enabled = !SoundFX.enabled;
+      document.getElementById('btn-sound').textContent = SoundFX.enabled ? '🔊' : '🔇';
+      openToast(SoundFX.enabled ? 'Efek suara diaktifkan' : 'Efek suara dimatikan');
+    }
+
+    // =========================================================================
+    // 2. MINI MICROSOFT EXCEL FORMULA ENGINE (EVALUATOR RUMUS NYATA)
+    // =========================================================================
+    function colLetterToIndex(col) {
+      let res = 0;
+      const upper = col.toUpperCase();
+      for (let i = 0; i < upper.length; i++) {
+        res = res * 26 + (upper.charCodeAt(i) - 64);
+      }
+      return res - 1;
+    }
+
+    function parseCellRef(ref) {
+      const clean = ref.replace(/\$/g, '').trim().toUpperCase();
+      const match = clean.match(/^([A-Z]+)(\d+)$/);
+      if (!match) return null;
+      return {
+        col: colLetterToIndex(match[1]),
+        row: parseInt(match[2], 10) - 1
+      };
+    }
+
+    function getCellValue(grid, refStr) {
+      const pos = parseCellRef(refStr);
+      if (!pos || !grid[pos.row] || grid[pos.row][pos.col] === undefined) return 0;
+      const val = grid[pos.row][pos.col];
+      if (typeof val === 'string' && val.startsWith('=')) {
+        return evaluateExcelFormula(val, grid);
+      }
+      return val;
+    }
+
+    function expandRange(grid, rangeStr) {
+      const parts = rangeStr.replace(/\$/g, '').trim().split(':');
+      if (parts.length !== 2) return [getCellValue(grid, rangeStr)];
+      const start = parseCellRef(parts[0]);
+      const end = parseCellRef(parts[1]);
+      if (!start || !end) return [];
+      const values = [];
+      for (let r = Math.min(start.row, end.row); r <= Math.max(start.row, end.row); r++) {
+        for (let c = Math.min(start.col, end.col); c <= Math.max(start.col, end.col); c++) {
+          if (grid[r] && grid[r][c] !== undefined) {
+            values.push(grid[r][c]);
+          } else {
+            values.push('');
+          }
+        }
+      }
+      return values;
+    }
+
+    function getRangeMatrix(grid, rangeStr) {
+      const parts = rangeStr.replace(/\$/g, '').trim().split(':');
+      if (parts.length !== 2) return [[getCellValue(grid, rangeStr)]];
+      const start = parseCellRef(parts[0]);
+      const end = parseCellRef(parts[1]);
+      if (!start || !end) return [];
+      const matrix = [];
+      for (let r = Math.min(start.row, end.row); r <= Math.max(start.row, end.row); r++) {
+        const rowArr = [];
+        for (let c = Math.min(start.col, end.col); c <= Math.max(start.col, end.col); c++) {
+          rowArr.push(grid[r] && grid[r][c] !== undefined ? grid[r][c] : '');
+        }
+        matrix.push(rowArr);
+      }
+      return matrix;
+    }
+
+    // Memecah argumen fungsi Excel dengan memperhatikan tanda kutip dan kurung bersarang
+    function splitExcelArgs(argStr) {
+      const args = [];
+      let current = '';
+      let depth = 0;
+      let inQuotes = false;
+      for (let i = 0; i < argStr.length; i++) {
+        const ch = argStr[i];
+        if (ch === '"') {
+          inQuotes = !inQuotes;
+          current += ch;
+        } else if (!inQuotes) {
+          if (ch === '(') depth++;
+          if (ch === ')') depth--;
+          if ((ch === ',' || ch === ';') && depth === 0) {
+            args.push(current.trim());
+            current = '';
+            continue;
+          }
+          current += ch;
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim() !== '') args.push(current.trim());
+      return args;
+    }
+
+    function evalCondition(val, criteriaRaw) {
+      let crit = String(criteriaRaw).replace(/^"|"$/g, '').trim();
+      const opMatch = crit.match(/^(>=|<=|<>|>|<|=)(.*)$/);
+      if (opMatch) {
+        const op = opMatch[1];
+        const targetRaw = opMatch[2].trim();
+        const targetNum = parseFloat(targetRaw);
+        const valNum = parseFloat(val);
+        if (!isNaN(targetNum) && !isNaN(valNum)) {
+          if (op === '>') return valNum > targetNum;
+          if (op === '<') return valNum < targetNum;
+          if (op === '>=') return valNum >= targetNum;
+          if (op === '<=') return valNum <= targetNum;
+          if (op === '<>') return valNum !== targetNum;
+          if (op === '=') return valNum === targetNum;
+        }
+        if (op === '<>') return String(val).toLowerCase() !== targetRaw.toLowerCase();
+        if (op === '=') return String(val).toLowerCase() === targetRaw.toLowerCase();
+      }
+      if (!isNaN(parseFloat(crit)) && !isNaN(parseFloat(val))) {
+        return parseFloat(val) === parseFloat(crit);
+      }
+      return String(val).toLowerCase() === crit.toLowerCase();
+    }
+
+    function evaluateExcelFormula(formulaInput, grid) {
+      try {
+        let expr = String(formulaInput).trim();
+        if (!expr.startsWith('=')) {
+          const num = Number(expr);
+          return isNaN(num) ? expr : num;
+        }
+        expr = expr.slice(1).trim();
+
+        // Evaluasi fungsi dari dalam ke luar
+        const funcRegex = /([A-Z0-9_]+)\(([^()]*)\)/i;
+        let safety = 0;
+        while (funcRegex.test(expr) && safety < 25) {
+          safety++;
+          expr = expr.replace(funcRegex, (_, rawFuncName, rawArgs) => {
+            const fn = rawFuncName.toUpperCase();
+            const args = splitExcelArgs(rawArgs);
+
+            const evalSingle = (token) => {
+              if (!token) return '';
+              if (/^".*"$/.test(token)) return token.slice(1, -1);
+              if (token.toUpperCase() === 'TRUE') return true;
+              if (token.toUpperCase() === 'FALSE') return false;
+              if (/^\$?[A-Z]+\$?\d+$/i.test(token)) return getCellValue(grid, token);
+              if (!isNaN(Number(token))) return Number(token);
+              // Ekspresi perbandingan sederhana di dalam IF/AND/OR
+              const cmp = token.match(/^(.+?)(>=|<=|<>|>|<|=)(.+)$/);
+              if (cmp) {
+                const left = evalSingle(cmp[1].trim());
+                const right = evalSingle(cmp[3].trim());
+                const op = cmp[2];
+                if (op === '>') return Number(left) > Number(right);
+                if (op === '<') return Number(left) < Number(right);
+                if (op === '>=') return Number(left) >= Number(right);
+                if (op === '<=') return Number(left) <= Number(right);
+                if (op === '<>') return String(left).toLowerCase() !== String(right).toLowerCase();
+                if (op === '=') return String(left).toLowerCase() === String(right).toLowerCase();
+              }
+              try {
+                // Ganti referensi sel dalam ekspresi matematika
+                const mathReplaced = token.replace(/\$?[A-Z]+\$?\d+/gi, (m) => {
+                  const v = getCellValue(grid, m);
+                  return typeof v === 'number' ? v : 0;
+                });
+                if (/^[0-9+\-*/().\s]+$/.test(mathReplaced)) {
+                  return Function('"use strict"; return (' + mathReplaced + ')')();
+                }
+              } catch (e) {}
+              return token;
+            };
+
+            const collectNumbers = (argList) => {
+              const nums = [];
+              argList.forEach(a => {
+                if (a.includes(':')) {
+                  expandRange(grid, a).forEach(v => {
+                    if (typeof v === 'number' && !isNaN(v)) nums.push(v);
+                  });
+                } else {
+                  const v = evalSingle(a);
+                  if (typeof v === 'number' && !isNaN(v)) nums.push(v);
+                }
+              });
+              return nums;
+            };
+
+            let result = '#NAME?';
+
+            if (fn === 'SUM') {
+              result = collectNumbers(args).reduce((a, b) => a + b, 0);
+            } else if (fn === 'AVERAGE') {
+              const nums = collectNumbers(args);
+              result = nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : '#DIV/0!';
+            } else if (fn === 'MAX') {
+              const nums = collectNumbers(args);
+              result = nums.length ? Math.max(...nums) : 0;
+            } else if (fn === 'MIN') {
+              const nums = collectNumbers(args);
+              result = nums.length ? Math.min(...nums) : 0;
+            } else if (fn === 'COUNT') {
+              result = collectNumbers(args).length;
+            } else if (fn === 'COUNTA') {
+              let count = 0;
+              args.forEach(a => {
+                const vals = a.includes(':') ? expandRange(grid, a) : [evalSingle(a)];
+                vals.forEach(v => { if (v !== '' && v !== null && v !== undefined) count++; });
+              });
+              result = count;
+            } else if (fn === 'COUNTBLANK') {
+              let count = 0;
+              args.forEach(a => {
+                const vals = a.includes(':') ? expandRange(grid, a) : [evalSingle(a)];
+                vals.forEach(v => { if (v === '' || v === null || v === undefined) count++; });
+              });
+              result = count;
+            } else if (fn === 'IF') {
+              const cond = Boolean(evalSingle(args[0]));
+              result = cond ? evalSingle(args[1]) : (args[2] !== undefined ? evalSingle(args[2]) : false);
+            } else if (fn === 'AND') {
+              result = args.every(a => Boolean(evalSingle(a)));
+            } else if (fn === 'OR') {
+              result = args.some(a => Boolean(evalSingle(a)));
+            } else if (fn === 'SUMIF') {
+              const critRange = expandRange(grid, args[0]);
+              const crit = evalSingle(args[1]);
+              const sumRange = args[2] ? expandRange(grid, args[2]) : critRange;
+              let total = 0;
+              for (let i = 0; i < critRange.length; i++) {
+                if (evalCondition(critRange[i], crit)) {
+                  const n = Number(sumRange[i]);
+                  if (!isNaN(n)) total += n;
+                }
+              }
+              result = total;
+            } else if (fn === 'COUNTIF') {
+              const critRange = expandRange(grid, args[0]);
+              const crit = evalSingle(args[1]);
+              let c = 0;
+              critRange.forEach(v => { if (evalCondition(v, crit)) c++; });
+              result = c;
+            } else if (fn === 'VLOOKUP') {
+              const lookupVal = evalSingle(args[0]);
+              const table = getRangeMatrix(grid, args[1]);
+              const colIdx = Number(evalSingle(args[2])) - 1;
+              let found = '#N/A';
+              for (let r = 0; r < table.length; r++) {
+                if (String(table[r][0]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                  found = table[r][colIdx] !== undefined ? table[r][colIdx] : '#REF!';
+                  break;
+                }
+              }
+              result = found;
+            } else if (fn === 'XLOOKUP') {
+              const lookupVal = evalSingle(args[0]);
+              const lookupArr = expandRange(grid, args[1]);
+              const returnArr = expandRange(grid, args[2]);
+              const notFoundVal = args[3] !== undefined ? evalSingle(args[3]) : '#N/A';
+              let found = notFoundVal;
+              for (let i = 0; i < lookupArr.length; i++) {
+                if (String(lookupArr[i]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                  found = returnArr[i];
+                  break;
+                }
+              }
+              result = found;
+            } else if (fn === 'MATCH') {
+              const lookupVal = evalSingle(args[0]);
+              const lookupArr = expandRange(grid, args[1]);
+              let idx = '#N/A';
+              for (let i = 0; i < lookupArr.length; i++) {
+                if (String(lookupArr[i]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                  idx = i + 1;
+                  break;
+                }
+              }
+              result = idx;
+            } else if (fn === 'INDEX') {
+              const matrix = getRangeMatrix(grid, args[0]);
+              const r = Number(evalSingle(args[1])) - 1;
+              const c = args[2] !== undefined ? Number(evalSingle(args[2])) - 1 : 0;
+              result = (matrix[r] && matrix[r][c] !== undefined) ? matrix[r][c] : '#REF!';
+            } else if (fn === 'IFERROR') {
+              const val = evalSingle(args[0]);
+              const fallback = evalSingle(args[1]);
+              result = String(val).startsWith('#') ? fallback : val;
+            } else if (fn === 'LEFT') {
+              const str = String(evalSingle(args[0]));
+              const n = args[1] !== undefined ? Number(evalSingle(args[1])) : 1;
+              result = str.slice(0, n);
+            } else if (fn === 'RIGHT') {
+              const str = String(evalSingle(args[0]));
+              const n = args[1] !== undefined ? Number(evalSingle(args[1])) : 1;
+              result = str.slice(-n);
+            } else if (fn === 'MID') {
+              const str = String(evalSingle(args[0]));
+              const start = Number(evalSingle(args[1])) - 1;
+              const len = Number(evalSingle(args[2]));
+              result = str.substr(start, len);
+            } else if (fn === 'LEN') {
+              result = String(evalSingle(args[0])).length;
+            } else if (fn === 'TRIM') {
+              result = String(evalSingle(args[0])).trim().replace(/\s+/g, ' ');
+            } else if (fn === 'UPPER') {
+              result = String(evalSingle(args[0])).toUpperCase();
+            } else if (fn === 'LOWER') {
+              result = String(evalSingle(args[0])).toLowerCase();
+            } else if (fn === 'ROUND') {
+              const num = Number(evalSingle(args[0]));
+              const digits = Number(evalSingle(args[1] !== undefined ? args[1] : 0));
+              const factor = Math.pow(10, digits);
+              result = Math.round(num * factor) / factor;
+            } else if (fn === 'ROUNDUP') {
+              const num = Number(evalSingle(args[0]));
+              const digits = Number(evalSingle(args[1] !== undefined ? args[1] : 0));
+              const factor = Math.pow(10, digits);
+              result = (num >= 0 ? Math.ceil(num * factor) : Math.floor(num * factor)) / factor;
+            } else if (fn === 'ROUNDDOWN' || fn === 'INT') {
+              const num = Number(evalSingle(args[0]));
+              const digits = fn === 'INT' ? 0 : Number(evalSingle(args[1] !== undefined ? args[1] : 0));
+              const factor = Math.pow(10, digits);
+              result = Math.floor(num * factor) / factor;
+            } else if (fn === 'MOD') {
+              const num = Number(evalSingle(args[0]));
+              const div = Number(evalSingle(args[1]));
+              result = div === 0 ? '#DIV/0!' : num % div;
+            } else if (fn === 'ABS') {
+              result = Math.abs(Number(evalSingle(args[0])));
+            } else if (fn === 'LARGE') {
+              const nums = collectNumbers([args[0]]).sort((a, b) => b - a);
+              const k = Number(evalSingle(args[1])) - 1;
+              result = nums[k] !== undefined ? nums[k] : '#NUM!';
+            } else if (fn === 'SMALL') {
+              const nums = collectNumbers([args[0]]).sort((a, b) => a - b);
+              const k = Number(evalSingle(args[1])) - 1;
+              result = nums[k] !== undefined ? nums[k] : '#NUM!';
+            } else if (fn === 'SUMPRODUCT') {
+              const arr1 = expandRange(grid, args[0]).map(Number);
+              const arr2 = expandRange(grid, args[1]).map(Number);
+              let sum = 0;
+              for (let i = 0; i < Math.min(arr1.length, arr2.length); i++) {
+                sum += (arr1[i] || 0) * (arr2[i] || 0);
+              }
+              result = sum;
+            } else if (fn === 'IFS') {
+              result = '#N/A';
+              for (let i = 0; i < args.length - 1; i += 2) {
+                if (Boolean(evalSingle(args[i]))) {
+                  result = evalSingle(args[i + 1]);
+                  break;
+                }
+              }
+            } else if (fn === 'COUNTIFS') {
+              const r1 = expandRange(grid, args[0]);
+              const c1 = evalSingle(args[1]);
+              const r2 = args[2] ? expandRange(grid, args[2]) : r1;
+              const c2 = args[3] ? evalSingle(args[3]) : c1;
+              let cnt = 0;
+              for (let i = 0; i < r1.length; i++) {
+                if (evalCondition(r1[i], c1) && evalCondition(r2[i], c2)) cnt++;
+              }
+              result = cnt;
+            } else if (fn === 'SUMIFS') {
+              const sumR = expandRange(grid, args[0]);
+              const r1 = expandRange(grid, args[1]);
+              const c1 = evalSingle(args[2]);
+              const r2 = args[3] ? expandRange(grid, args[3]) : r1;
+              const c2 = args[4] ? evalSingle(args[4]) : c1;
+              let tot = 0;
+              for (let i = 0; i < sumR.length; i++) {
+                if (evalCondition(r1[i], c1) && evalCondition(r2[i], c2)) {
+                  tot += Number(sumR[i]) || 0;
+                }
+              }
+              result = tot;
+            } else if (fn === 'AVERAGEIF') {
+              const critR = expandRange(grid, args[0]);
+              const crit = evalSingle(args[1]);
+              const avgR = args[2] ? expandRange(grid, args[2]) : critR;
+              let tot = 0, cnt = 0;
+              for (let i = 0; i < critR.length; i++) {
+                if (evalCondition(critR[i], crit)) {
+                  tot += Number(avgR[i]) || 0;
+                  cnt++;
+                }
+              }
+              result = cnt ? tot / cnt : '#DIV/0!';
+            } else if (fn === 'PROPER') {
+              result = String(evalSingle(args[0])).toLowerCase().replace(/\b\w/g, ch => ch.toUpperCase());
+            } else if (fn === 'CONCAT' || fn === 'CONCATENATE') {
+              result = args.map(a => String(evalSingle(a))).join('');
+            } else if (fn === 'TEXTJOIN') {
+              const delim = String(evalSingle(args[0]));
+              const ignoreEmpty = Boolean(evalSingle(args[1]));
+              const items = [];
+              for (let i = 2; i < args.length; i++) {
+                const vals = args[i].includes(':') ? expandRange(grid, args[i]) : [evalSingle(args[i])];
+                vals.forEach(v => {
+                  if (!ignoreEmpty || (v !== '' && v !== null && v !== undefined)) items.push(String(v));
+                });
+              }
+              result = items.join(delim);
+            } else if (fn === 'FIND' || fn === 'SEARCH') {
+              const needle = String(evalSingle(args[0]));
+              const haystack = String(evalSingle(args[1]));
+              const idx = fn === 'FIND'
+                ? haystack.indexOf(needle)
+                : haystack.toLowerCase().indexOf(needle.toLowerCase());
+              result = idx >= 0 ? idx + 1 : '#VALUE!';
+            } else if (fn === 'HLOOKUP') {
+              const lookupVal = evalSingle(args[0]);
+              const table = getRangeMatrix(grid, args[1]);
+              const rowIdx = Number(evalSingle(args[2])) - 1;
+              let found = '#N/A';
+              if (table[0]) {
+                for (let c = 0; c < table[0].length; c++) {
+                  if (String(table[0][c]).toLowerCase() === String(lookupVal).toLowerCase()) {
+                    found = (table[rowIdx] && table[rowIdx][c] !== undefined) ? table[rowIdx][c] : '#REF!';
+                    break;
+                  }
+                }
+              }
+              result = found;
+            } else if (fn === 'PMT') {
+              const rate = Number(evalSingle(args[0]));
+              const nper = Number(evalSingle(args[1]));
+              const pv = Number(evalSingle(args[2]));
+              if (rate === 0) result = Math.round((-pv / nper) * 100) / 100;
+              else {
+                const pmt = (rate * pv) / (1 - Math.pow(1 + rate, -nper));
+                result = Math.round(-pmt);
+              }
+            }
+
+            if (typeof result === 'string') return `"${result}"`;
+            if (typeof result === 'boolean') return result ? 'TRUE' : 'FALSE';
+            return result;
+          });
+        }
+
+        // Jika hasil akhir string dalam tanda kutip
+        if (/^".*"$/.test(expr.trim())) {
+          return expr.trim().slice(1, -1);
+        }
+        if (expr.trim() === 'TRUE') return true;
+        if (expr.trim() === 'FALSE') return false;
+
+        // Ganti sisa referensi sel dalam operasi aritmatika langsung seperti =B2*C2 atau =B2+$D$1
+        const finalMath = expr.replace(/\$?[A-Z]+\$?\d+/gi, (m) => {
+          const val = getCellValue(grid, m);
+          return typeof val === 'number' ? val : `"${val}"`;
+        });
+
+        if (/^[0-9+\-*/().\s]+$/.test(finalMath)) {
+          const calc = Function('"use strict"; return (' + finalMath + ')')();
+          if (!isFinite(calc)) return '#DIV/0!';
+          return Math.round(calc * 10000) / 10000;
+        }
+
+        return finalMath.replace(/^"|"$/g, '');
+      } catch (err) {
+        return '#ERROR!';
+      }
+    }
+
+    // =========================================================================
+    // 3. KURIKULUM LENGKAP EXCEL (12 UNIT, 48 LEVEL BERTAHAP UNTUK AWAM)
+    // =========================================================================
+    const CURRICULUM = [
+      // ================= UNIT 1 =================
+      {
+        unitId: 1,
+        title: "Unit 1: Nol Besar — Rumah Kerja Excel",
+        subtitle: "Kenali grid, alamat sel, dan cara input data dari nol mutlak",
+        bgHeader: "bg-[#107C41]",
+        borderHeader: "border-[#0B5A2F]",
+        levels: [
+          {
+            id: "1-1",
+            title: "Workbook, Kolom, Baris & Sel",
+            icon: "🏠",
+            xpReward: 15,
+            lessonCard: {
+              badge: "Konsep Dasar #1",
+              heading: "Mengenal Kertas Kerja Excel",
+              points: [
+                "<b>Workbook</b> adalah keseluruhan file Excel (.xlsx), sedangkan <b>Worksheet (Sheet)</b> adalah lembaran tab di dalamnya.",
+                "<b>Kolom (Column)</b> memanjang vertikal dan ditandai dengan huruf: <b>A, B, C, D...</b>",
+                "<b>Baris (Row)</b> memanjang horizontal dan ditandai dengan angka: <b>1, 2, 3, 4...</b>",
+                "Kotak pertemuan antara Kolom dan Baris disebut <b>Sel (Cell)</b>."
+              ],
+              exampleCode: "Kolom C + Baris 4 = Sel C4"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Dalam Microsoft Excel, bagian yang ditandai dengan huruf A, B, C, D secara vertikal disebut...",
+                tip: "Huruf berada di bagian atas layar dan memanjang dari atas ke bawah.",
+                options: [
+                  { text: "Kolom (Column)", correct: true },
+                  { text: "Baris (Row)", correct: false },
+                  { text: "Formula Bar", correct: false },
+                  { text: "Workbook", correct: false }
+                ],
+                explanation: "Tepat! Kolom ditandai huruf (A, B, C...), sedangkan Baris ditandai angka (1, 2, 3...)."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Pertemuan antara Kolom D dan Baris 7 disebut apa?",
+                tip: "Sebutkan huruf kolom lebih dulu, baru nomor baris.",
+                options: [
+                  { text: "Sel D7", correct: true },
+                  { text: "Sel 7D", correct: false },
+                  { text: "Range D:7", correct: false },
+                  { text: "Sheet D7", correct: false }
+                ],
+                explanation: "Benar sekali! Alamat sel selalu ditulis Kolom dulu lalu Baris (D7)."
+              }
+            ]
+          },
+          {
+            id: "1-2",
+            title: "Membaca Sel & Range (A1:C5)",
+            icon: "📐",
+            xpReward: 15,
+            lessonCard: {
+              badge: "Konsep Dasar #2",
+              heading: "Satu Sel vs Sekumpulan Sel (Range)",
+              points: [
+                "Jika kamu memilih 1 kotak saja, itu disebut <b>Sel</b> (misal: <code>B2</code>).",
+                "Jika kamu memblok banyak kotak sekaligus dari pojok kiri atas ke pojok kanan bawah, itu disebut <b>Range</b>.",
+                "Excel memakai tanda <b>titik dua (:)</b> yang artinya <i>'sampai dengan'</i>."
+              ],
+              exampleCode: "B2:D6  →  Semua sel dari B2 sampai D6"
+            },
+            questions: [
+              {
+                type: "cell_select",
+                prompt: "Ketuk sel yang berisi harga 'Kopi Susu' pada tabel kasir di bawah ini!",
+                tip: "Lihat baris 'Kopi Susu', lalu geser ke kolom 'Harga'.",
+                grid: [
+                  ["Menu", "Harga", "Stok"],
+                  ["Teh Manis", 5000, 20],
+                  ["Kopi Susu", 12000, 15],
+                  ["Roti Bakar", 15000, 8]
+                ],
+                targetCell: "B3",
+                explanation: "Hebat! 'Kopi Susu' ada di baris 3 dan 'Harga' ada di kolom B, jadi lokasinya adalah B3."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Penulisan Range yang mencakup kotak dari A1 sampai C10 adalah...",
+                tip: "Gunakan simbol titik dua (:) di tengahnya.",
+                options: [
+                  { text: "A1:C10", correct: true },
+                  { text: "A1-C10", correct: false },
+                  { text: "A1;C10", correct: false },
+                  { text: "A1..C10", correct: false }
+                ],
+                explanation: "Sempurna! Tanda titik dua (:) menandakan rentang dari sel awal hingga sel akhir."
+              }
+            ]
+          },
+          {
+            id: "1-3",
+            title: "Teks vs Angka & Format Rupiah",
+            icon: "💰",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Jebakan Pemula!",
+              heading: "Jangan Pernah Ketik 'Rp' Secara Manual!",
+              points: [
+                "Secara bawaan, <b>Teks</b> rata kiri, sedangkan <b>Angka</b> otomatis rata kanan.",
+                "Jika kamu mengetik <code>Rp 50.000</code> secara manual, Excel menganggapnya <b>TEKS</b> dan tidak bisa dijumlahkan!",
+                "Solusinya: Ketik angkanya saja (<code>50000</code>), lalu ubah tampilan lewat menu <b>Number Format → Currency / Accounting</b>."
+              ],
+              exampleCode: "Ketik: 50000  →  Format Currency: Rp50.000"
+            },
+            questions: [
+              {
+                type: "cell_select",
+                prompt: "Ketuk sel yang salah input (berupa teks karena diketik 'Rp' manual) sehingga tidak bisa dihitung!",
+                tip: "Cari sel yang mengandung huruf 'Rp'.",
+                grid: [
+                  ["Item", "Biaya"],
+                  ["Listrik", 250000],
+                  ["Internet", "Rp 350.000"],
+                  ["Air", 100000]
+                ],
+                targetCell: "B3",
+                explanation: "Jeli sekali! Sel B3 berisi teks 'Rp 350.000' sehingga akan diabaikan oleh rumus penjumlahan."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Bagaimana cara yang benar menuliskan harga sepuluh ribu rupiah agar bisa dihitung Excel?",
+                tip: "Ketik angkanya saja tanpa huruf atau titik pemisah ribuan manual.",
+                options: [
+                  { text: "Ketik 10000 lalu gunakan format Currency/Accounting", correct: true },
+                  { text: "Ketik Rp 10.000 langsung di dalam sel", correct: false },
+                  { text: "Ketik '10000 memakai tanda petik satu", correct: false },
+                  { text: "Ketik 10rb di dalam sel", correct: false }
+                ],
+                explanation: "Betul! Biarkan isinya murni angka 10000 dan biarkan fitur Formatting yang memberi simbol mata uang."
+              }
+            ]
+          },
+          {
+            id: "1-4",
+            title: "Fill Handle (Tarik Otomatis) & Freeze",
+            icon: "🪄",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Fitur Hemat Waktu",
+              heading: "Tarik Rumus & Bekukan Judul Tabel",
+              points: [
+                "<b>Fill Handle</b> adalah kotak hijau kecil di pojok kanan bawah sel aktif. Jika ditarik ke bawah, Excel otomatis menyalin rumus atau melanjutkan pola angka/tanggal!",
+                "<b>Freeze Panes</b> (di tab View) berfungsi membekukan baris judul paling atas agar tidak ikut hilang saat tabel digulir (scroll) ke bawah."
+              ],
+              exampleCode: "Pojok kanan bawah sel (+) → Tarik ke bawah = Auto-Copy Rumus"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Kamu memiliki 1.000 baris data dan tidak ingin baris judul (Header) di baris 1 hilang saat scroll ke bawah. Fitur apa yang digunakan?",
+                tip: "Ada di menu View → Freeze Panes.",
+                options: [
+                  { text: "Freeze Top Row (Freeze Panes)", correct: true },
+                  { text: "Merge & Center", correct: false },
+                  { text: "Wrap Text", correct: false },
+                  { text: "Delete Row", correct: false }
+                ],
+                explanation: "Tepat! Freeze Top Row mengunci baris pertama agar selalu terlihat saat kamu menggulir ribuan baris data."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Titik kotak kecil di pojok kanan bawah sel yang bisa ditarik untuk menyalin rumus ke baris-baris bawahnya disebut...",
+                tip: "Saat kursor diarahkan ke sana, kursor berubah menjadi tanda tambah hitam (+).",
+                options: [
+                  { text: "Fill Handle", correct: true },
+                  { text: "Pivot Handle", correct: false },
+                  { text: "Status Bar", correct: false },
+                  { text: "Ribbon Tab", correct: false }
+                ],
+                explanation: "Benar! Fill Handle membuatmu cukup menulis rumus 1 kali saja di baris atas, lalu tarik ke bawah untuk 1.000 baris!"
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 2 =================
+      {
+        unitId: 2,
+        title: "Unit 2: Matematika & Kunci Sel ($)",
+        subtitle: "Mulai menulis rumus pertama dan menguasai referensi sel",
+        bgHeader: "bg-[#16A34A]",
+        borderHeader: "border-[#15803D]",
+        levels: [
+          {
+            id: "2-1",
+            title: "Tanda Wajib (=), Tambah & Kurang",
+            icon: "➕",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Rumus Pertamamu!",
+              heading: "Aturan Emas Setiap Rumus Excel",
+              points: [
+                "Setiap rumus Excel <b>WAJIB diawali tanda sama dengan (=)</b>.",
+                "Gunakan alamat sel (seperti <code>B2</code>), bukan mengetik angkanya manual, agar hasil otomatis berubah jika data diedit.",
+                "Penjumlahan memakai <code>+</code> dan pengurangan memakai <code>-</code>."
+              ],
+              exampleCode: "=B2-B3   (Mengurangi isi sel B2 dengan sel B3)"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Jika kamu mengetik B2+B3 tanpa tanda sama dengan (=) di depannya, apa yang terjadi?",
+                tip: "Excel tidak tahu itu adalah perintah hitung.",
+                options: [
+                  { text: "Excel menampilkannya sebagai tulisan teks biasa 'B2+B3'", correct: true },
+                  { text: "Excel tetap menghitungnya otomatis", correct: false },
+                  { text: "Komputer langsung mati", correct: false },
+                  { text: "Sel berubah menjadi merah", correct: false }
+                ],
+                explanation: "Betul! Tanpa tanda (=), Excel menganggap ketikanmu hanyalah catatan teks biasa."
+              },
+              {
+                type: "formula_builder",
+                prompt: "Hitung Sisa Saldo di sel B4 dengan mengurangi Pemasukan (B2) dengan Pengeluaran (B3)!",
+                tip: "Awali dengan = lalu ketik B2-B3.",
+                grid: [
+                  ["Keterangan", "Nominal"],
+                  ["Pemasukan", 500000],
+                  ["Pengeluaran", 175000],
+                  ["Sisa Saldo", "?"]
+                ],
+                targetCell: "B4",
+                expectedValue: 325000,
+                mustContain: ["B2", "B3", "-"],
+                chips: ["=", "B2", "B3", "-", "+", "500000"],
+                explanation: "Mantap! Rumus =B2-B3 menghasilkan 325000."
+              }
+            ]
+          },
+          {
+            id: "2-2",
+            title: "Kali (*), Bagi (/), Pangkat (^) & Kurung",
+            icon: "✖️",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Operator Matematika",
+              heading: "Simbol Hitung di Keyboard Excel",
+              points: [
+                "Perkalian memakai tanda bintang <code>*</code> (Shift + 8).",
+                "Pembagian memakai garis miring <code>/</code>.",
+                "Perpangkatan memakai tanda topi <code>^</code> (Shift + 6).",
+                "Gunakan tanda kurung <code>( )</code> untuk menentukan bagian mana yang harus dihitung lebih dulu!"
+              ],
+              exampleCode: "=(B2+C2)*D2   (Jumlahkan dulu B2+C2, baru dikali D2)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung Total Harga di sel D2 dengan mengalikan Harga (B2) dan Jumlah Beli (C2)!",
+                tip: "Gunakan simbol bintang (*) untuk perkalian.",
+                grid: [
+                  ["Barang", "Harga", "Qty", "Total"],
+                  ["Pulpen", 4000, 3, "?"]
+                ],
+                targetCell: "D2",
+                expectedValue: 12000,
+                mustContain: ["B2", "C2", "*"],
+                chips: ["=", "B2", "C2", "*", "+", "/", "(", ")"],
+                explanation: "Sempurna! =B2*C2 mengalikan 4000 dengan 3 menghasilkan 12000."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Berapa hasil dari rumus Excel =10+2*5 ?",
+                tip: "Excel mengikuti urutan matematika standar (KABATAKU: Kali/Bagi dikerjakan sebelum Tambah/Kurang).",
+                options: [
+                  { text: "20 (karena 2*5 dihitung dulu, lalu +10)", correct: true },
+                  { text: "60", correct: false },
+                  { text: "17", correct: false },
+                  { text: "#ERROR!", correct: false }
+                ],
+                explanation: "Cerdas! Perkalian dikerjakan lebih dulu (2*5=10), baru ditambah 10 menjadi 20. Jika ingin 10+2 dulu, tulis =(10+2)*5."
+              }
+            ]
+          },
+          {
+            id: "2-3",
+            title: "Kunci Sel Absolut ($A$1 / F4)",
+            icon: "🔒",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Skill Wajib Dunia Kerja",
+              heading: "Mengunci Sel dengan Tanda Dolar ($)",
+              points: [
+                "Saat rumus ditarik ke bawah, referensi sel otomatis ikut turun (<code>B3</code> jadi <code>B4</code>, dst). Ini disebut <b>Referensi Relatif</b>.",
+                "Jika kamu mengalikan semua harga dengan <b>1 sel tarif pajak</b> di <code>$B$1</code>, sel <code>B1</code> tidak boleh ikut turun!",
+                "Tambahkan tanda <code>$</code> di depan huruf dan angka (<code>$B$1</code>) atau tekan tombol <b>F4</b> di keyboard untuk menguncinya."
+              ],
+              exampleCode: "=B3*$B$1   (B3 ikut turun saat ditarik, $B$1 tetap terkunci)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung PPN 11% untuk Laptop di sel C3 dengan mengalikan Harga (B3) dengan Tarif PPN terkunci ($B$1)!",
+                tip: "Gunakan referensi terkunci $B$1 agar aman saat rumus ditarik ke baris bawah.",
+                grid: [
+                  ["Tarif PPN", 0.11, ""],
+                  ["Produk", "Harga", "PPN"],
+                  ["Laptop", 10000000, "?"],
+                  ["Mouse", 200000, ""]
+                ],
+                targetCell: "C3",
+                expectedValue: 1100000,
+                mustContain: ["B3", "$B$1", "*"],
+                chips: ["=", "B3", "$B$1", "B1", "*"],
+                explanation: "Brilian! Dengan =B3*$B$1, saat ditarik ke C4, B3 berubah jadi B4 sementara $B$1 tetap terkunci."
+              },
+              {
+                type: "multiple_choice",
+                prompt: "Tombol pintas (shortcut) pada keyboard Windows untuk menambahkan tanda dolar ($) secara otomatis pada sel adalah...",
+                tip: "Terletak di deretan tombol fungsi paling atas keyboard.",
+                options: [
+                  { text: "F4", correct: true },
+                  { text: "F1", correct: false },
+                  { text: "Ctrl + Z", correct: false },
+                  { text: "Alt + Tab", correct: false }
+                ],
+                explanation: "Tepat! Menekan F4 akan mengubah B1 menjadi $B$1 secara instan."
+              }
+            ]
+          },
+          {
+            id: "2-4",
+            title: "Menghitung Persentase & Diskon",
+            icon: "🏷️",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Aplikasi Kasir & Bisnis",
+              heading: "Rumus Persentase & Harga Setelah Diskon",
+              points: [
+                "Di Excel, <code>20%</code> sama nilainya dengan <code>0.2</code>.",
+                "Untuk menghitung potongan diskon: <code>=Harga * Persen_Diskon</code>.",
+                "Untuk menghitung harga bayar setelah diskon: <code>=Harga * (1 - Persen_Diskon)</code>."
+              ],
+              exampleCode: "=B2*(1-C2)   (Harga 100.000 diskon 20% = 80.000)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung Harga Akhir setelah diskon di sel D2! Harga Awal ada di B2 (100.000) dan Diskon ada di C2 (0.2).",
+                tip: "Gunakan rumus =B2*(1-C2)",
+                grid: [
+                  ["Produk", "Harga Awal", "Diskon", "Harga Akhir"],
+                  ["Jaket", 100000, 0.2, "?"]
+                ],
+                targetCell: "D2",
+                expectedValue: 80000,
+                mustContain: ["B2", "C2", "*"],
+                chips: ["=", "B2", "C2", "*", "-", "1", "(", ")"],
+                explanation: "Hebat! =B2*(1-C2) langsung menghitung harga bersih setelah diskon yaitu 80.000."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 3 =================
+      {
+        unitId: 3,
+        title: "Unit 3: Jurus Statistik & Agregasi",
+        subtitle: "Kuasai 8 fungsi statistik paling sering dipakai di kantor",
+        bgHeader: "bg-[#1CB0F6]",
+        borderHeader: "border-[#1899D6]",
+        levels: [
+          {
+            id: "3-1",
+            title: "SUM — Menjumlahkan Sekaligus",
+            icon: "∑",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Fungsi #1 Paling Populer",
+              heading: "SUM(sel_awal:sel_akhir)",
+              points: [
+                "Daripada menulis <code>=B2+B3+B4+B5</code> satu per satu, gunakan fungsi <b>SUM</b>.",
+                "SUM menjumlahkan seluruh angka dalam sebuah rentang (Range) dan otomatis mengabaikan sel teks."
+              ],
+              exampleCode: "=SUM(B2:B5)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Jumlahkan seluruh Omzet dari B2 sampai B5 pada sel B6 menggunakan SUM!",
+                tip: "Ketik =SUM(B2:B5)",
+                grid: [
+                  ["Hari", "Omzet"],
+                  ["Senin", 150000],
+                  ["Selasa", 200000],
+                  ["Rabu", 175000],
+                  ["Kamis", 225000],
+                  ["Total", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 750000,
+                mustContain: ["SUM", "B2:B5"],
+                chips: ["=", "SUM(", "B2:B5", ")"],
+                explanation: "Sempurna! =SUM(B2:B5) menghasilkan 750000."
+              }
+            ]
+          },
+          {
+            id: "3-2",
+            title: "AVERAGE — Menghitung Rata-Rata",
+            icon: "📊",
+            xpReward: 20,
+            lessonCard: {
+              badge: "Fungsi Statistik",
+              heading: "AVERAGE(sel_awal:sel_akhir)",
+              points: [
+                "<b>AVERAGE</b> menghitung nilai rata-rata (total dibagi banyaknya data angka).",
+                "Sel yang benar-benar kosong tidak ikut dihitung sebagai pembagi, berbeda dengan sel berisi angka <code>0</code>."
+              ],
+              exampleCode: "=AVERAGE(B2:B5)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung nilai RATA-RATA ujian siswa (B2:B5) pada sel B6!",
+                tip: "Gunakan =AVERAGE(B2:B5)",
+                grid: [
+                  ["Nama", "Nilai"],
+                  ["Andi", 80],
+                  ["Budi", 90],
+                  ["Citra", 70],
+                  ["Dina", 100],
+                  ["Rata-rata", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 85,
+                mustContain: ["AVERAGE", "B2:B5"],
+                chips: ["=", "AVERAGE(", "SUM(", "B2:B5", ")"],
+                explanation: "Tepat! Rata-rata dari keempat siswa tersebut adalah 85."
+              }
+            ]
+          },
+          {
+            id: "3-3",
+            title: "MAX & MIN — Tertinggi & Terendah",
+            icon: "🏔️",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Pencari Ekstrem",
+              heading: "MAX(range) & MIN(range)",
+              points: [
+                "<b>MAX</b> mencari angka paling besar/tinggi dalam suatu rentang.",
+                "<b>MIN</b> mencari angka paling kecil/rendah dalam suatu rentang."
+              ],
+              exampleCode: "=MAX(B2:B5)   dan   =MIN(B2:B5)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Cari skor TERTINGGI dari rentang B2:B5 di sel B6!",
+                tip: "Gunakan fungsi MAX.",
+                grid: [
+                  ["Tim", "Skor"],
+                  ["Garuda", 42],
+                  ["Elang", 58],
+                  ["Rajawali", 51],
+                  ["Merpati", 39],
+                  ["Tertinggi", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 58,
+                mustContain: ["MAX", "B2:B5"],
+                chips: ["=", "MAX(", "MIN(", "B2:B5", ")"],
+                explanation: "Mantap! Nilai tertinggi adalah 58."
+              },
+              {
+                type: "formula_builder",
+                prompt: "Sekarang cari skor TERENDAH dari rentang B2:B5 di sel B6!",
+                tip: "Gunakan fungsi MIN.",
+                grid: [
+                  ["Tim", "Skor"],
+                  ["Garuda", 42],
+                  ["Elang", 58],
+                  ["Rajawali", 51],
+                  ["Merpati", 39],
+                  ["Terendah", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 39,
+                mustContain: ["MIN", "B2:B5"],
+                chips: ["=", "MIN(", "MAX(", "B2:B5", ")"],
+                explanation: "Tepat sekali! =MIN(B2:B5) menemukan nilai terendah yaitu 39."
+              }
+            ]
+          },
+          {
+            id: "3-4",
+            title: "COUNT, COUNTA & COUNTBLANK",
+            icon: "🔢",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Trio Penghitung Data",
+              heading: "Beda COUNT, COUNTA, dan COUNTBLANK",
+              points: [
+                "<b>COUNT(range)</b>: Menghitung banyaknya sel yang berisi <b>ANGKA saja</b>.",
+                "<b>COUNTA(range)</b>: Menghitung banyaknya sel yang <b>TIDAK KOSONG</b> (baik angka maupun teks).",
+                "<b>COUNTBLANK(range)</b>: Menghitung banyaknya sel yang <b>KOSONG</b>."
+              ],
+              exampleCode: "=COUNTA(B2:B6)  →  Menghitung semua sel terisi"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung jumlah karyawan yang SUDAH absen (sel terisi teks 'Hadir' di B2:B6) pada sel B7!",
+                tip: "Karena isinya teks, gunakan COUNTA(B2:B6).",
+                grid: [
+                  ["Karyawan", "Status"],
+                  ["Rina", "Hadir"],
+                  ["Bima", ""],
+                  ["Sari", "Hadir"],
+                  ["Tono", "Hadir"],
+                  ["Dedi", ""],
+                  ["Sudah Hadir", "?"]
+                ],
+                targetCell: "B7",
+                expectedValue: 3,
+                mustContain: ["COUNTA", "B2:B6"],
+                chips: ["=", "COUNTA(", "COUNT(", "COUNTBLANK(", "B2:B6", ")"],
+                explanation: "Cerdas! COUNTA menghitung sel yang terisi teks maupun angka."
+              },
+              {
+                type: "formula_builder",
+                prompt: "Hitung berapa karyawan yang BELUM absen (sel kosong di B2:B6) pada sel B7!",
+                tip: "Gunakan COUNTBLANK(B2:B6).",
+                grid: [
+                  ["Karyawan", "Status"],
+                  ["Rina", "Hadir"],
+                  ["Bima", ""],
+                  ["Sari", "Hadir"],
+                  ["Tono", "Hadir"],
+                  ["Dedi", ""],
+                  ["Belum Absen", "?"]
+                ],
+                targetCell: "B7",
+                expectedValue: 2,
+                mustContain: ["COUNTBLANK", "B2:B6"],
+                chips: ["=", "COUNTBLANK(", "COUNTA(", "B2:B6", ")"],
+                explanation: "Tepat! COUNTBLANK menemukan 2 sel kosong."
+              }
+            ]
+          },
+          {
+            id: "3-5",
+            title: "LARGE & SMALL — Juara ke-2 & ke-3",
+            icon: "🥈",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Naik Tingkat!",
+              heading: "Mencari Nilai Terbesar/Terkecil ke-N",
+              points: [
+                "<code>MAX</code> hanya mencari juara 1. Bagaimana jika ingin mencari <b>juara ke-2</b> atau <b>ke-3</b>?",
+                "Gunakan <b>LARGE(range, k)</b> untuk mencari nilai terbesar urutan ke-k.",
+                "Gunakan <b>SMALL(range, k)</b> untuk mencari nilai terkecil urutan ke-k."
+              ],
+              exampleCode: "=LARGE(B2:B5, 2)  →  Nilai terbesar ke-2"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Cari nilai terbesar KE-2 (Runner-Up) dari daftar nilai di B2:B5 pada sel B6!",
+                tip: "Gunakan =LARGE(B2:B5, 2)",
+                grid: [
+                  ["Peserta", "Skor"],
+                  ["Ayu", 95],
+                  ["Beni", 88],
+                  ["Caca", 91],
+                  ["Dodi", 79],
+                  ["Juara 2", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 91,
+                mustContain: ["LARGE", "B2:B5", "2"],
+                chips: ["=", "LARGE(", "SMALL(", "B2:B5", ",", "2", "1", ")"],
+                explanation: "Luar biasa! Juara 1 adalah 95, dan =LARGE(B2:B5, 2) menemukan juara 2 yaitu 91."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 4 =================
+      {
+        unitId: 4,
+        title: "Unit 4: Pembulatan & Matematika Lanjut",
+        subtitle: "Rapikan angka desimal dan hitung perkalian massal",
+        bgHeader: "bg-[#0284C7]",
+        borderHeader: "border-[#0369A1]",
+        levels: [
+          {
+            id: "4-1",
+            title: "ROUND — Pembulatan Standar",
+            icon: "🎯",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Kerapian Laporan Keuangan",
+              heading: "ROUND(angka, jumlah_digit_desimal)",
+              points: [
+                "<b>ROUND</b> membulatkan angka sesuai aturan matematika (5 ke atas dibulatkan naik).",
+                "Argumen kedua adalah jumlah angka di belakang koma: isi <code>0</code> untuk bilangan bulat, atau <code>2</code> untuk 2 desimal."
+              ],
+              exampleCode: "=ROUND(15.678, 1)  →  Hasilnya 15.7"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Bulatkan angka di sel A2 (3450.75) menjadi bilangan bulat (0 desimal) di sel B2!",
+                tip: "Gunakan =ROUND(A2, 0)",
+                grid: [
+                  ["Angka Asli", "Dibulatkan"],
+                  [3450.75, "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: 3451,
+                mustContain: ["ROUND", "A2", "0"],
+                chips: ["=", "ROUND(", "A2", ",", "0", "2", ")"],
+                explanation: "Tepat! =ROUND(A2, 0) membulatkan 3450.75 menjadi 3451."
+              }
+            ]
+          },
+          {
+            id: "4-2",
+            title: "ROUNDUP & ROUNDDOWN",
+            icon: "↕️",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Pembulatan Paksa",
+              heading: "Selalu Naik vs Selalu Turun",
+              points: [
+                "<b>ROUNDUP(angka, digit)</b>: Selalu membulatkan <b>KE ATAS</b> (cocok untuk menghitung kebutuhan bahan/kemasan).",
+                "<b>ROUNDDOWN(angka, digit)</b>: Selalu membulatkan <b>KE BAWAH</b> (membuang sisa desimal)."
+              ],
+              exampleCode: "=ROUNDUP(4.1, 0)  →  5   |   =ROUNDDOWN(4.9, 0)  →  4"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Butuh 4.2 dus keramik. Bulatkan KE ATAS (0 desimal) di sel B2 agar tidak kekurangan stok!",
+                tip: "Gunakan =ROUNDUP(A2, 0)",
+                grid: [
+                  ["Kebutuhan", "Order Dus"],
+                  [4.2, "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: 5,
+                mustContain: ["ROUNDUP", "A2", "0"],
+                chips: ["=", "ROUNDUP(", "ROUNDDOWN(", "A2", ",", "0", ")"],
+                explanation: "Cerdas! Meskipun komanya .2, ROUNDUP memaksa naik menjadi 5 dus."
+              }
+            ]
+          },
+          {
+            id: "4-3",
+            title: "MOD & ABS — Sisa Bagi & Nilai Mutlak",
+            icon: "➗",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Rumus Cerdas Logistik",
+              heading: "MOD(angka, pembagi) & ABS(angka)",
+              points: [
+                "<b>MOD</b> menghasilkan <b>sisa pembagian</b>. Sangat berguna untuk mengecek bilangan ganjil/genap atau sisa barang di luar kardus.",
+                "<b>ABS</b> mengubah angka negatif menjadi positif (nilai mutlak)."
+              ],
+              exampleCode: "=MOD(10, 3)  →  1   |   =ABS(-50)  →  50"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Ada 25 kue (A2) dimasukkan ke kotak isi 6 (B2). Hitung SISA kue di sel C2 menggunakan MOD!",
+                tip: "Gunakan =MOD(A2, B2)",
+                grid: [
+                  ["Total Kue", "Isi/Kotak", "Sisa Kue"],
+                  [25, 6, "?"]
+                ],
+                targetCell: "C2",
+                expectedValue: 1,
+                mustContain: ["MOD", "A2", "B2"],
+                chips: ["=", "MOD(", "ABS(", "A2", "B2", ",", ")"],
+                explanation: "Hebat! 25 dibagi 6 dapat 4 kotak dengan sisa 1 kue (=MOD(A2,B2))."
+              }
+            ]
+          },
+          {
+            id: "4-4",
+            title: "SUMPRODUCT — Kali & Jumlah Sekaligus",
+            icon: "⚡",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Jurus Hemat Kolom",
+              heading: "SUMPRODUCT(kolom1, kolom2)",
+              points: [
+                "Biasanya kamu harus membuat kolom 'Subtotal' dulu baru menjumlahkannya.",
+                "<b>SUMPRODUCT</b> langsung mengalikan baris demi baris antara dua kolom lalu menjumlahkan semuanya dalam 1 rumus!"
+              ],
+              exampleCode: "=SUMPRODUCT(B2:B4, C2:C4)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung Total Belanja langsung di sel B5 tanpa kolom bantuan menggunakan SUMPRODUCT(B2:B4, C2:C4)!",
+                tip: "Ketik =SUMPRODUCT(B2:B4, C2:C4)",
+                grid: [
+                  ["Item", "Harga", "Qty"],
+                  ["Buku", 10000, 2],
+                  ["Pena", 5000, 4],
+                  ["Tas", 50000, 1],
+                  ["Total", "?"]
+                ],
+                targetCell: "B5",
+                expectedValue: 90000,
+                mustContain: ["SUMPRODUCT", "B2:B4", "C2:C4"],
+                chips: ["=", "SUMPRODUCT(", "B2:B4", "C2:C4", ",", ")"],
+                explanation: "Luar biasa! (10000*2) + (5000*4) + (50000*1) = 90.000 dalam satu langkah!"
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 5 =================
+      {
+        unitId: 5,
+        title: "Unit 5: Logika Keputusan (IF & Friends)",
+        subtitle: "Ajari Excel mengambil keputusan otomatis berdasarkan syarat",
+        bgHeader: "bg-[#FF9600]",
+        borderHeader: "border-[#E08000]",
+        levels: [
+          {
+            id: "5-1",
+            title: "Operator Logika (=, >, <, >=, <=, <>)",
+            icon: "⚖️",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Bahasa Perbandingan Excel",
+              heading: "6 Simbol Perbandingan Wajib",
+              points: [
+                "<code>=</code> (sama dengan), <code>></code> (lebih besar), <code><</code> (lebih kecil).",
+                "<code>>=</code> (lebih besar atau sama dengan), <code><=</code> (lebih kecil atau sama dengan).",
+                "<code><></code> artinya <b>TIDAK SAMA DENGAN</b>."
+              ],
+              exampleCode: "B2<>0   (Artinya: isi sel B2 tidak sama dengan nol)"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Simbol apa yang digunakan di Excel untuk menyatakan 'TIDAK SAMA DENGAN'?",
+                tip: "Gabungan tanda lebih kecil dan lebih besar yang saling berhadapan.",
+                options: [
+                  { text: "<>", correct: true },
+                  { text: "!=", correct: false },
+                  { text: "=/=", correct: false },
+                  { text: "NOT=", correct: false }
+                ],
+                explanation: "Tepat! Di Excel, 'tidak sama dengan' ditulis <> (contoh: A2<>\"Lunas\")."
+              }
+            ]
+          },
+          {
+            id: "5-2",
+            title: "IF Tunggal — Jika Benar vs Salah",
+            icon: "🧠",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Otak Pengambil Keputusan",
+              heading: "IF(syarat, jika_benar, jika_salah)",
+              points: [
+                "<b>Argumen 1:</b> Syarat yang diuji (misal <code>B2>=75</code>).",
+                "<b>Argumen 2:</b> Hasil jika syarat terpenuhi.",
+                "<b>Argumen 3:</b> Hasil jika syarat tidak terpenuhi.",
+                "Setiap kata/teks di dalam rumus <b>wajib diapit tanda kutip ganda</b> <code>\"...\"</code>."
+              ],
+              exampleCode: '=IF(B2>=75, "Lulus", "Remedial")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Isi Status di C2: Jika Nilai (B2) >= 75 tampilkan \"Lulus\", selain itu \"Remedial\".",
+                tip: "Pastikan teks diapit tanda kutip ganda.",
+                grid: [
+                  ["Siswa", "Nilai", "Status"],
+                  ["Fajar", 82, "?"],
+                  ["Gita", 68, ""]
+                ],
+                targetCell: "C2",
+                expectedValue: "Lulus",
+                mustContain: ["IF", "B2>=75", "\"Lulus\"", "\"Remedial\""],
+                chips: ["=", "IF(", "B2>=75", ",", "\"Lulus\"", "\"Remedial\"", ")"],
+                explanation: "Hebat! Karena 82 >= 75 bernilai benar, hasilnya adalah \"Lulus\"."
+              }
+            ]
+          },
+          {
+            id: "5-3",
+            title: "AND & OR — Banyak Syarat Sekaligus",
+            icon: "🔗",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Syarat Ganda",
+              heading: "AND(syarat1, syarat2) vs OR(syarat1, syarat2)",
+              points: [
+                "<b>AND</b> menghasilkan <code>TRUE</code> hanya jika <b>SEMUA</b> syarat terpenuhi.",
+                "<b>OR</b> menghasilkan <code>TRUE</code> jika <b>SALAH SATU</b> syarat saja terpenuhi.",
+                "Keduanya sering digabung ke dalam rumus <code>IF(AND(...), ...)</code>."
+              ],
+              exampleCode: "=AND(B2>100, C2=100)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Uji kelayakan bonus di D2: Penjualan (B2) > 100 DAN Absensi (C2) = 100 menggunakan AND!",
+                tip: "Gunakan =AND(B2>100, C2=100)",
+                grid: [
+                  ["Nama", "Penjualan", "Absensi", "Layak?"],
+                  ["Hendra", 120, 100, "?"]
+                ],
+                targetCell: "D2",
+                expectedValue: true,
+                mustContain: ["AND", "B2>100", "C2=100"],
+                chips: ["=", "AND(", "OR(", "B2>100", "C2=100", ",", ")"],
+                explanation: "Sempurna! Kedua syarat terpenuhi sehingga menghasilkan TRUE."
+              }
+            ]
+          },
+          {
+            id: "5-4",
+            title: "IFS — Banyak Cabang Tanpa Ribet",
+            icon: "🌿",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Pengganti IF Bertingkat",
+              heading: "IFS(syarat1, hasil1, syarat2, hasil2, ...)",
+              points: [
+                "Jika punya banyak tingkatan (misal Grade A, B, C), kamu tidak perlu menumpuk banyak kurung <code>IF(IF(IF(...)))</code>.",
+                "Gunakan <b>IFS</b> secara berpasangan: syarat 1 lalu hasil 1, syarat 2 lalu hasil 2."
+              ],
+              exampleCode: '=IFS(B2>=90, "A", B2>=80, "B", B2<80, "C")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Tentukan Grade di C2 dengan IFS: Jika B2>=90 maka \"A\", jika B2>=80 maka \"B\"!",
+                tip: "Gunakan =IFS(B2>=90, \"A\", B2>=80, \"B\")",
+                grid: [
+                  ["Nama", "Nilai", "Grade"],
+                  ["Nadia", 85, "?"]
+                ],
+                targetCell: "C2",
+                expectedValue: "B",
+                mustContain: ["IFS", "B2>=90", "\"A\"", "B2>=80", "\"B\""],
+                chips: ["=", "IFS(", "B2>=90", "\"A\"", "B2>=80", "\"B\"", ",", ")"],
+                explanation: "Mantap! 85 tidak >=90, tetapi >=80 sehingga IFS mengembalikan \"B\"."
+              }
+            ]
+          },
+          {
+            id: "5-5",
+            title: "IFERROR — Anti Error di Laporan",
+            icon: "🛡️",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Tampilan Profesional",
+              heading: "IFERROR(rumus_utama, nilai_jika_error)",
+              points: [
+                "Pembagian dengan nol menghasilkan error <code>#DIV/0!</code>, sedangkan data tidak ketemu menghasilkan <code>#N/A</code>.",
+                "Bungkus rumusmu dengan <b>IFERROR</b> agar jika error diganti angka <code>0</code> atau teks rapi."
+              ],
+              exampleCode: '=IFERROR(A2/B2, 0)'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Bungkus pembagian A2/B2 dengan IFERROR di sel C2 agar jika B2 bernilai 0, hasilnya menjadi 0 (bukan #DIV/0!)!",
+                tip: "Ketik =IFERROR(A2/B2, 0)",
+                grid: [
+                  ["Total", "Pembagi", "Hasil"],
+                  [500, 0, "?"]
+                ],
+                targetCell: "C2",
+                expectedValue: 0,
+                mustContain: ["IFERROR", "A2/B2", "0"],
+                chips: ["=", "IFERROR(", "A2/B2", ",", "0", ")"],
+                explanation: "Sangat rapi! Error #DIV/0! berhasil ditangani menjadi angka 0."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 6 =================
+      {
+        unitId: 6,
+        title: "Unit 6: Hitung & Jumlah Bersyarat",
+        subtitle: "Rekap laporan berdasarkan kriteria tertentu secara otomatis",
+        bgHeader: "bg-[#F59E0B]",
+        borderHeader: "border-[#D97706]",
+        levels: [
+          {
+            id: "6-1",
+            title: "COUNTIF — Hitung 1 Kriteria",
+            icon: "🎯",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Rekap Otomatis",
+              heading: "COUNTIF(rentang_kriteria, kriteria)",
+              points: [
+                "<b>COUNTIF</b> menghitung berapa banyak sel di dalam rentang yang cocok dengan kriteria yang kamu tentukan.",
+                "Kriteria teks atau operator perbandingan (seperti <code>\">100\"</code>) wajib diapit tanda kutip."
+              ],
+              exampleCode: '=COUNTIF(A2:A5, "Elektronik")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung berapa kali kategori \"Elektronik\" muncul pada A2:A5 di sel B6!",
+                tip: "Gunakan =COUNTIF(A2:A5, \"Elektronik\")",
+                grid: [
+                  ["Kategori", "Omzet"],
+                  ["Elektronik", 5000000],
+                  ["Fashion", 300000],
+                  ["Elektronik", 2500000],
+                  ["Kuliner", 150000],
+                  ["Jml Elektronik", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 2,
+                mustContain: ["COUNTIF", "A2:A5", "\"Elektronik\""],
+                chips: ["=", "COUNTIF(", "A2:A5", ",", "\"Elektronik\"", ")"],
+                explanation: "Tepat! Ada 2 transaksi berkategori Elektronik."
+              }
+            ]
+          },
+          {
+            id: "6-2",
+            title: "COUNTIFS — Hitung Banyak Kriteria",
+            icon: "🎛️",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Multi-Kriteria",
+              heading: "COUNTIFS(rentang1, kriteria1, rentang2, kriteria2)",
+              points: [
+                "Gunakan <b>COUNTIFS</b> (dengan huruf S di belakang) jika syaratnya lebih dari satu!",
+                "Contoh: Menghitung transaksi di kota <i>Jakarta</i> yang statusnya <i>Lunas</i>."
+              ],
+              exampleCode: '=COUNTIFS(A2:A5, "Jakarta", B2:B5, "Lunas")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung berapa transaksi di \"Jakarta\" (A2:A5) yang berstatus \"Lunas\" (B2:B5) di sel B6!",
+                tip: "Gunakan =COUNTIFS(A2:A5, \"Jakarta\", B2:B5, \"Lunas\")",
+                grid: [
+                  ["Kota", "Status"],
+                  ["Jakarta", "Lunas"],
+                  ["Jakarta", "Pending"],
+                  ["Bandung", "Lunas"],
+                  ["Jakarta", "Lunas"],
+                  ["Jakarta Lunas", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 2,
+                mustContain: ["COUNTIFS", "A2:A5", "\"Jakarta\"", "B2:B5", "\"Lunas\""],
+                chips: ["=", "COUNTIFS(", "A2:A5", "B2:B5", "\"Jakarta\"", "\"Lunas\"", ",", ")"],
+                explanation: "Hebat! Ada 2 baris yang memenuhi kedua syarat sekaligus."
+              }
+            ]
+          },
+          {
+            id: "6-3",
+            title: "SUMIF — Jumlahkan 1 Kriteria",
+            icon: "💵",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Favorit Akuntan & Admin",
+              heading: "SUMIF(rentang_kriteria, kriteria, rentang_angka)",
+              points: [
+                "<b>SUMIF</b> menjumlahkan angka hanya pada baris yang memenuhi kriteria tertentu.",
+                "Ingat urutannya: <b>1. Kolom syarat → 2. Syaratnya → 3. Kolom angka yang dijumlah</b>."
+              ],
+              exampleCode: '=SUMIF(A2:A5, "Elektronik", B2:B5)'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Jumlahkan TOTAL OMZET (B2:B5) khusus kategori \"Elektronik\" (A2:A5) di sel B6!",
+                tip: "Gunakan =SUMIF(A2:A5, \"Elektronik\", B2:B5)",
+                grid: [
+                  ["Kategori", "Omzet"],
+                  ["Elektronik", 5000000],
+                  ["Fashion", 300000],
+                  ["Elektronik", 2500000],
+                  ["Kuliner", 150000],
+                  ["Omzet Elektronik", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 7500000,
+                mustContain: ["SUMIF", "A2:A5", "\"Elektronik\"", "B2:B5"],
+                chips: ["=", "SUMIF(", "A2:A5", "B2:B5", ",", "\"Elektronik\"", ")"],
+                explanation: "Luar biasa! SUMIF menjumlahkan 5.000.000 + 2.500.000 = 7.500.000."
+              }
+            ]
+          },
+          {
+            id: "6-4",
+            title: "SUMIFS & AVERAGEIF",
+            icon: "📈",
+            xpReward: 40,
+            lessonCard: {
+              badge: "Perhatikan Urutan Argumen!",
+              heading: "SUMIFS(kolom_jumlah, kolom_syarat1, syarat1, ...)",
+              points: [
+                "Berbeda dari SUMIF, pada <b>SUMIFS</b> kolom angka yang dijumlah diletakkan <b>PALING DEPAN</b>!",
+                "Sedangkan <b>AVERAGEIF</b> menghitung rata-rata dengan 1 kriteria."
+              ],
+              exampleCode: '=SUMIFS(C2:C5, A2:A5, "Kopi", B2:B5, "Malang")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Jumlahkan Omzet (C2:C5) khusus produk \"Kopi\" (A2:A5) di kota \"Malang\" (B2:B5) pada sel C6!",
+                tip: "Pada SUMIFS, rentang jumlah (C2:C5) ditaruh paling awal!",
+                grid: [
+                  ["Produk", "Kota", "Omzet"],
+                  ["Kopi", "Malang", 200000],
+                  ["Kopi", "Surabaya", 300000],
+                  ["Teh", "Malang", 100000],
+                  ["Kopi", "Malang", 250000],
+                  ["Hasil", "", "?"]
+                ],
+                targetCell: "C6",
+                expectedValue: 450000,
+                mustContain: ["SUMIFS", "C2:C5", "A2:A5", "\"Kopi\"", "B2:B5", "\"Malang\""],
+                chips: ["=", "SUMIFS(", "C2:C5", "A2:A5", "B2:B5", "\"Kopi\"", "\"Malang\"", ",", ")"],
+                explanation: "Sempurna! Total omzet Kopi di Malang adalah 200.000 + 250.000 = 450.000."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 7 =================
+      {
+        unitId: 7,
+        title: "Unit 7: Pengolahan & Pembersih Teks",
+        subtitle: "Ekstrak kode, rapikan kapital, dan bersihkan data berantakan",
+        bgHeader: "bg-[#EC4899]",
+        borderHeader: "border-[#DB2777]",
+        levels: [
+          {
+            id: "7-1",
+            title: "LEFT, RIGHT & MID — Potong Teks",
+            icon: "✂️",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Ekstraksi Kode",
+              heading: "Mengambil Sebagian Karakter Teks",
+              points: [
+                "<b>LEFT(teks, jumlah)</b>: Mengambil karakter dari <b>kiri</b>.",
+                "<b>RIGHT(teks, jumlah)</b>: Mengambil karakter dari <b>kanan</b>.",
+                "<b>MID(teks, mulai_ke, jumlah)</b>: Mengambil karakter dari <b>tengah</b>."
+              ],
+              exampleCode: '=LEFT("JKT-2026", 3)  →  "JKT"   |   =MID("JKT-2026", 5, 4)  →  "2026"'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Ambil 3 huruf kode kota paling depan dari \"JKT-2026-01\" di sel A2 menggunakan LEFT!",
+                tip: "Gunakan =LEFT(A2, 3)",
+                grid: [
+                  ["Kode Cabang", "Kota"],
+                  ["JKT-2026-01", "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: "JKT",
+                mustContain: ["LEFT", "A2", "3"],
+                chips: ["=", "LEFT(", "RIGHT(", "MID(", "A2", ",", "3", ")"],
+                explanation: "Mantap! =LEFT(A2, 3) mengambil 3 huruf dari kiri yaitu \"JKT\"."
+              },
+              {
+                type: "formula_builder",
+                prompt: "Ambil 2 digit nomor urut paling belakang dari \"JKT-2026-01\" di sel A2 menggunakan RIGHT!",
+                tip: "Gunakan =RIGHT(A2, 2)",
+                grid: [
+                  ["Kode Cabang", "No Urut"],
+                  ["JKT-2026-01", "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: "01",
+                mustContain: ["RIGHT", "A2", "2"],
+                chips: ["=", "RIGHT(", "LEFT(", "A2", ",", "2", ")"],
+                explanation: "Tepat sekali! =RIGHT(A2, 2) mengambil \"01\" dari kanan."
+              }
+            ]
+          },
+          {
+            id: "7-2",
+            title: "LEN & FIND — Panjang & Posisi Huruf",
+            icon: "📏",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Detektif Teks",
+              heading: "LEN(teks) & FIND(cari, di_teks)",
+              points: [
+                "<b>LEN</b> menghitung total jumlah karakter (termasuk spasi).",
+                "<b>FIND</b> mencari berada di urutan ke berapa suatu karakter (misal mencari posisi simbol <code>@</code> pada alamat email)."
+              ],
+              exampleCode: '=FIND("@", "budi@gmail.com")  →  5'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Hitung panjang karakter NIK di sel A2 menggunakan fungsi LEN di sel B2!",
+                tip: "Gunakan =LEN(A2)",
+                grid: [
+                  ["NIK", "Jumlah Digit"],
+                  ["3573012345678901", "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: 16,
+                mustContain: ["LEN", "A2"],
+                chips: ["=", "LEN(", "FIND(", "A2", ")"],
+                explanation: "Cerdas! LEN sangat berguna untuk memvalidasi apakah NIK sudah pas 16 digit."
+              }
+            ]
+          },
+          {
+            id: "7-3",
+            title: "UPPER, LOWER & PROPER",
+            icon: "🔠",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Merapikan Nama",
+              heading: "Mengubah Ukuran Huruf Kapital",
+              points: [
+                "<b>UPPER(teks)</b>: Mengubah semua menjadi <code>HURUF BESAR</code>.",
+                "<b>LOWER(teks)</b>: Mengubah semua menjadi <code>huruf kecil</code>.",
+                "<b>PROPER(teks)</b>: Mengubah huruf awal setiap kata menjadi kapital (<code>Budi Santoso</code>)."
+              ],
+              exampleCode: '=PROPER("bUDI sANTOSO")  →  "Budi Santoso"'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Rapikan penulisan nama berantakan di sel A2 (\"sITI aMINAH\") agar setiap awal kata huruf besar di sel B2!",
+                tip: "Gunakan =PROPER(A2)",
+                grid: [
+                  ["Input Kasar", "Nama Rapi"],
+                  ["sITI aMINAH", "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: "Siti Aminah",
+                mustContain: ["PROPER", "A2"],
+                chips: ["=", "PROPER(", "UPPER(", "LOWER(", "A2", ")"],
+                explanation: "Sempurna! PROPER langsung mengubahnya menjadi \"Siti Aminah\"."
+              }
+            ]
+          },
+          {
+            id: "7-4",
+            title: "TRIM — Pembersih Spasi Berlebih",
+            icon: "🧹",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Penyelamat VLOOKUP!",
+              heading: "TRIM(teks)",
+              points: [
+                "Seringkali rumus gagal mencari nama karena ada spasi tersembunyi di belakang kata (<code>\"Andi \"</code> berbeda dengan <code>\"Andi\"</code>!).",
+                "<b>TRIM</b> menghapus semua spasi di awal, akhir, maupun spasi ganda di tengah teks."
+              ],
+              exampleCode: '=TRIM("   Malang   Kota  ")  →  "Malang Kota"'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Bersihkan spasi berantakan di sel A2 pada sel B2 menggunakan TRIM!",
+                tip: "Gunakan =TRIM(A2)",
+                grid: [
+                  ["Data Kotor", "Data Bersih"],
+                  ["   Kopi   Arabika  ", "?"]
+                ],
+                targetCell: "B2",
+                expectedValue: "Kopi Arabika",
+                mustContain: ["TRIM", "A2"],
+                chips: ["=", "TRIM(", "LEN(", "A2", ")"],
+                explanation: "Mantap! Semua spasi ekstra langsung hilang."
+              }
+            ]
+          },
+          {
+            id: "7-5",
+            title: "CONCAT (&) & TEXTJOIN",
+            icon: "🧵",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Menggabungkan Sel",
+              heading: "Simbol & vs TEXTJOIN",
+              points: [
+                "Gunakan tanda <code>&</code> untuk menggabungkan teks antar sel (jangan lupa tambahkan <code>\" \"</code> untuk spasi).",
+                "<b>TEXTJOIN(pemisah, abaikan_kosong, range)</b> menggabungkan banyak sel sekaligus dengan pemisah otomatis."
+              ],
+              exampleCode: '=A2&" "&B2   atau   =TEXTJOIN(", ", TRUE, A2:C2)'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Gabungkan Nama Depan (A2) dan Nama Belakang (B2) dipisah spasi menggunakan simbol & di sel C2!",
+                tip: "Gunakan =A2&\" \"&B2",
+                grid: [
+                  ["Depan", "Belakang", "Nama Lengkap"],
+                  ["Raka", "Pratama", "?"]
+                ],
+                targetCell: "C2",
+                expectedValue: "Raka Pratama",
+                mustContain: ["A2", "B2", "&"],
+                chips: ["=", "A2", "B2", "&", "\" \""],
+                explanation: "Tepat sekali! =A2&\" \"&B2 menggabungkan keduanya menjadi \"Raka Pratama\"."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 8 =================
+      {
+        unitId: 8,
+        title: "Unit 8: Tanggal, Masa Kerja & Jatuh Tempo",
+        subtitle: "Olah data kalender, umur, dan hari kerja bisnis",
+        bgHeader: "bg-[#14B8A6]",
+        borderHeader: "border-[#0D9488]",
+        levels: [
+          {
+            id: "8-1",
+            title: "TODAY & NOW — Waktu Real-Time",
+            icon: "📅",
+            xpReward: 25,
+            lessonCard: {
+              badge: "Tanpa Argumen",
+              heading: "=TODAY() dan =NOW()",
+              points: [
+                "<b>=TODAY()</b> menampilkan tanggal hari ini secara otomatis setiap kali file Excel dibuka.",
+                "<b>=NOW()</b> menampilkan tanggal sekaligus jam saat ini.",
+                "Keduanya tetap memakai tanda kurung buka-tutup kosong <code>()</code>."
+              ],
+              exampleCode: "=TODAY()   |   =NOW()"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Rumus apa yang digunakan untuk menampilkan tanggal hari ini secara dinamis di sel Excel?",
+                tip: "Tidak perlu mengisi apapun di dalam tanda kurungnya.",
+                options: [
+                  { text: "=TODAY()", correct: true },
+                  { text: "=DATE_NOW", correct: false },
+                  { text: "=HARI_INI()", correct: false },
+                  { text: "=DAY()", correct: false }
+                ],
+                explanation: "Benar! =TODAY() otomatis memperbarui tanggal sesuai kalender sistem setiap hari."
+              }
+            ]
+          },
+          {
+            id: "8-2",
+            title: "DAY, MONTH, YEAR & DATE",
+            icon: "🗓️",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Memecah & Merakit Tanggal",
+              heading: "Ekstrak Hari, Bulan, dan Tahun",
+              points: [
+                "<b>DAY(tanggal)</b> mengambil angka tanggal (1-31).",
+                "<b>MONTH(tanggal)</b> mengambil angka bulan (1-12).",
+                "<b>YEAR(tanggal)</b> mengambil 4 digit tahun.",
+                "<b>DATE(tahun, bulan, hari)</b> menggabungkan ketiganya menjadi tanggal valid."
+              ],
+              exampleCode: "=YEAR(A2)  →  2026"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Jika sel A2 berisi tanggal 17/08/1945, fungsi =MONTH(A2) akan menghasilkan angka...",
+                tip: "MONTH mengekstrak urutan bulannya.",
+                options: [
+                  { text: "8", correct: true },
+                  { text: "17", correct: false },
+                  { text: "1945", correct: false },
+                  { text: "Agustus", correct: false }
+                ],
+                explanation: "Tepat! MONTH mengembalikan angka bulan 1 sampai 12, yaitu 8."
+              }
+            ]
+          },
+          {
+            id: "8-3",
+            title: "DATEDIF — Hitung Umur & Masa Kerja",
+            icon: "🎂",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Rumus HRD Wajib!",
+              heading: 'DATEDIF(tgl_mulai, tgl_akhir, "satuan")',
+              points: [
+                "<b>DATEDIF</b> menghitung selisih antara dua tanggal.",
+                "Gunakan satuan <code>\"Y\"</code> untuk tahun penuh (umur/masa kerja), <code>\"M\"</code> untuk bulan, atau <code>\"D\"</code> untuk hari."
+              ],
+              exampleCode: '=DATEDIF(A2, TODAY(), "Y")  →  Umur dalam tahun'
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Pada rumus =DATEDIF(A2, B2, \"Y\"), huruf \"Y\" berfungsi untuk menghitung selisih dalam satuan...",
+                tip: "Singkatan dari Year.",
+                options: [
+                  { text: "Tahun penuh (Years)", correct: true },
+                  { text: "Hari kerja saja", correct: false },
+                  { text: "Minggu (Weeks)", correct: false },
+                  { text: "Jam (Hours)", correct: false }
+                ],
+                explanation: "Betul! \"Y\" = Years (Tahun), \"M\" = Months (Bulan), dan \"D\" = Days (Hari)."
+              }
+            ]
+          },
+          {
+            id: "8-4",
+            title: "NETWORKDAYS & EDATE",
+            icon: "💼",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Kalender Kerja Profesional",
+              heading: "Hari Kerja Efektif & Jatuh Tempo Kontrak",
+              points: [
+                "<b>NETWORKDAYS(tgl_awal, tgl_akhir, [libur])</b> menghitung jumlah hari kerja saja (otomatis melewati Sabtu & Minggu!).",
+                "<b>EDATE(tgl_awal, jumlah_bulan)</b> menghitung tanggal jatuh tempo beberapa bulan ke depan."
+              ],
+              exampleCode: "=EDATE(A2, 6)  →  Tanggal 6 bulan setelah A2"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Karyawan mulai kontrak tanggal 1 Januari (sel A2) selama 12 bulan. Rumus untuk mencari tanggal habis kontraknya adalah...",
+                tip: "Gunakan fungsi EDATE.",
+                options: [
+                  { text: "=EDATE(A2, 12)", correct: true },
+                  { text: "=TODAY(A2, 12)", correct: false },
+                  { text: "=MONTH(A2)+12", correct: false },
+                  { text: "=NETWORKDAYS(A2, 12)", correct: false }
+                ],
+                explanation: "Sempurna! =EDATE(A2, 12) otomatis menambahkan tepat 12 bulan pada tanggal mulai."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 9 =================
+      {
+        unitId: 9,
+        title: "Unit 9: Pencarian Klasik (VLOOKUP & HLOOKUP)",
+        subtitle: "Hubungkan tabel transaksi dengan master data secara otomatis",
+        bgHeader: "bg-[#6366F1]",
+        borderHeader: "border-[#4F46E5]",
+        levels: [
+          {
+            id: "9-1",
+            title: "Konsep Kunci Pencarian (Lookup)",
+            icon: "🔑",
+            xpReward: 30,
+            lessonCard: {
+              badge: "Pintu Masuk Analis Data",
+              heading: "Bagaimana Excel Mencari Data di Tabel Lain?",
+              points: [
+                "Bayangkan kamu punya <b>Kode Barang</b> (<code>P02</code>) dan ingin memunculkan <b>Nama & Harganya</b> otomatis dari tabel daftar harga.",
+                "Syarat mutlak <b>VLOOKUP</b>: Kolom kunci pencarian (<code>Kode</code>) <b>wajib berada di kolom paling kiri</b> tabel referensi!"
+              ],
+              exampleCode: "Kunci (P02) → Cari di kolom 1 tabel referensi → Ambil kolom ke-2"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Apa syarat wajib posisi kolom kunci pencarian pada tabel referensi saat menggunakan VLOOKUP?",
+                tip: "VLOOKUP hanya bisa membaca dari kiri ke kanan.",
+                options: [
+                  { text: "Harus berada di kolom PALING KIRI dari rentang tabel referensi", correct: true },
+                  { text: "Harus berada di kolom paling kanan", correct: false },
+                  { text: "Harus selalu berada di baris paling bawah", correct: false },
+                  { text: "Boleh di mana saja tanpa aturan", correct: false }
+                ],
+                explanation: "Tepat sekali! VLOOKUP selalu mencari kunci di kolom pertama (paling kiri) dari table_array."
+              }
+            ]
+          },
+          {
+            id: "9-2",
+            title: "VLOOKUP Exact Match (FALSE)",
+            icon: "🔍",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Rumus Paling Dicari Saat Tes Kerja!",
+              heading: "VLOOKUP(kunci, tabel_referensi, nomor_kolom, FALSE)",
+              points: [
+                "<b>kunci:</b> Sel yang ingin dicari (misal <code>A2</code>).",
+                "<b>tabel_referensi:</b> Blok tabel master, jangan lupa kunci dengan <code>$</code> (misal <code>$A$5:$B$7</code>).",
+                "<b>nomor_kolom:</b> Urutan kolom hasil (dihitung 1, 2, 3 dari kiri tabel referensi).",
+                "<b>FALSE (atau 0):</b> Wajib diisi agar mencari yang <b>persis sama</b>!"
+              ],
+              exampleCode: "=VLOOKUP(A2, $A$5:$B$7, 2, FALSE)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Cari Nama Produk untuk kode \"P02\" (sel A2) dari tabel referensi $A$5:$B$7 kolom ke-2!",
+                tip: "Gunakan =VLOOKUP(A2, $A$5:$B$7, 2, FALSE)",
+                grid: [
+                  ["Kode", "Produk"],
+                  ["P02", "?"],
+                  ["", ""],
+                  ["Kode", "Produk"],
+                  ["P01", "Keyboard"],
+                  ["P02", "Monitor"],
+                  ["P03", "Webcam"]
+                ],
+                targetCell: "B2",
+                expectedValue: "Monitor",
+                mustContain: ["VLOOKUP", "A2", "2", "FALSE"],
+                chips: ["=", "VLOOKUP(", "A2", "$A$5:$B$7", ",", "2", "FALSE", ")"],
+                explanation: "Brilian! VLOOKUP menemukan P02 dan mengambil isi kolom ke-2 yaitu \"Monitor\"."
+              }
+            ]
+          },
+          {
+            id: "9-3",
+            title: "VLOOKUP + IFERROR (Anti #N/A)",
+            icon: "🛠️",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Kombinasi Andalan",
+              heading: "Mengganti #N/A Saat Kode Tidak Ditemukan",
+              points: [
+                "Jika kode barang tidak ada di tabel master, VLOOKUP memunculkan <code>#N/A</code>.",
+                "Gabungkan <code>=IFERROR(VLOOKUP(...), \"Tidak Ada\")</code> agar laporan tetap bersih."
+              ],
+              exampleCode: '=IFERROR(VLOOKUP(A2, A5:B6, 2, FALSE), "Tidak Ada")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Bungkus VLOOKUP di sel B2 dengan IFERROR agar kode \"P99\" memunculkan teks \"Tidak Ada\"!",
+                tip: "Gunakan =IFERROR(VLOOKUP(A2,A5:B6,2,FALSE), \"Tidak Ada\")",
+                grid: [
+                  ["Kode", "Hasil"],
+                  ["P99", "?"],
+                  ["", ""],
+                  ["Kode", "Produk"],
+                  ["P01", "Keyboard"],
+                  ["P02", "Monitor"]
+                ],
+                targetCell: "B2",
+                expectedValue: "Tidak Ada",
+                mustContain: ["IFERROR", "VLOOKUP", "\"Tidak Ada\""],
+                chips: ["=", "IFERROR(", "VLOOKUP(A2,A5:B6,2,FALSE)", ",", "\"Tidak Ada\"", ")"],
+                explanation: "Hebat! Laporanmu kini bebas dari tulisan #N/A."
+              }
+            ]
+          },
+          {
+            id: "9-4",
+            title: "HLOOKUP — Pencarian Mendatar",
+            icon: "↔️",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Saudara Kembar VLOOKUP",
+              heading: "HLOOKUP(kunci, tabel, nomor_baris, FALSE)",
+              points: [
+                "<b>V</b> pada VLOOKUP adalah <i>Vertical</i> (tabel memanjang ke bawah).",
+                "<b>H</b> pada <b>HLOOKUP</b> adalah <i>Horizontal</i> (judul tabel menyamping ke kanan, sehingga yang dihitung adalah <b>nomor baris</b> ke-2, ke-3, dst)."
+              ],
+              exampleCode: "=HLOOKUP(A2, $A$4:$C$5, 2, FALSE)"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Gunakan HLOOKUP di sel B2 untuk mengambil tarif diskon baris ke-2 berdasarkan kode \"VIP\" (A2) pada tabel horizontal A4:C5!",
+                tip: "Gunakan =HLOOKUP(A2, A4:C5, 2, FALSE)",
+                grid: [
+                  ["Member", "Diskon", ""],
+                  ["VIP", "?", ""],
+                  ["", "", ""],
+                  ["REG", "VIP", "VVIP"],
+                  [0.05, 0.15, 0.25]
+                ],
+                targetCell: "B2",
+                expectedValue: 0.15,
+                mustContain: ["HLOOKUP", "A2", "A4:C5", "2", "FALSE"],
+                chips: ["=", "HLOOKUP(", "A2", "A4:C5", ",", "2", "FALSE", ")"],
+                explanation: "Sempurna! HLOOKUP mencari VIP ke kanan dan mengambil baris ke-2 yaitu 0.15 (15%)."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 10 =================
+      {
+        unitId: 10,
+        title: "Unit 10: Pencarian Modern (INDEX, MATCH & XLOOKUP)",
+        subtitle: "Tinggalkan keterbatasan VLOOKUP dengan teknik analis senior",
+        bgHeader: "bg-[#8B5CF6]",
+        borderHeader: "border-[#7C3AED]",
+        levels: [
+          {
+            id: "10-1",
+            title: "MATCH — Pencari Nomor Posisi",
+            icon: "📍",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Komponen Pertama",
+              heading: "MATCH(yang_dicari, rentang_1_kolom, 0)",
+              points: [
+                "<b>MATCH</b> tidak mengembalikan isi datanya, melainkan <b>nomor urutan posisinya</b> (baris ke berapa).",
+                "Argumen ke-3 diisi <code>0</code> untuk pencarian persis sama."
+              ],
+              exampleCode: '=MATCH("Malang", A2:A5, 0)  →  2'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Cari berada di urutan ke berapa kota \"Malang\" pada A2:A5 di sel B6 menggunakan MATCH!",
+                tip: "Gunakan =MATCH(\"Malang\", A2:A5, 0)",
+                grid: [
+                  ["Kota", "Kode"],
+                  ["Surabaya", "SBY"],
+                  ["Malang", "MLG"],
+                  ["Bandung", "BDG"],
+                  ["Jakarta", "JKT"],
+                  ["Posisi Malang", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: 2,
+                mustContain: ["MATCH", "\"Malang\"", "A2:A5", "0"],
+                chips: ["=", "MATCH(", "\"Malang\"", "A2:A5", ",", "0", ")"],
+                explanation: "Tepat! \"Malang\" ada di urutan ke-2 dalam daftar tersebut."
+              }
+            ]
+          },
+          {
+            id: "10-2",
+            title: "INDEX — Pengambil Nilai Koordinat",
+            icon: "🎯",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Komponen Kedua",
+              heading: "INDEX(kolom_hasil, nomor_baris)",
+              points: [
+                "<b>INDEX</b> mengambil nilai dari sebuah daftar berdasarkan nomor baris yang diberikan.",
+                "Jika dikombinasikan: <code>=INDEX(kolom_hasil, MATCH(kunci, kolom_cari, 0))</code> — inilah duet maut pengganti VLOOKUP!"
+              ],
+              exampleCode: "=INDEX(A2:A5, 3)  →  Mengambil data urutan ke-3"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Ambil data urutan ke-3 dari daftar kota A2:A5 pada sel B6 menggunakan INDEX!",
+                tip: "Gunakan =INDEX(A2:A5, 3)",
+                grid: [
+                  ["Kota", "Kode"],
+                  ["Surabaya", "SBY"],
+                  ["Malang", "MLG"],
+                  ["Bandung", "BDG"],
+                  ["Jakarta", "JKT"],
+                  ["Kota ke-3", "?"]
+                ],
+                targetCell: "B6",
+                expectedValue: "Bandung",
+                mustContain: ["INDEX", "A2:A5", "3"],
+                chips: ["=", "INDEX(", "A2:A5", ",", "3", ")"],
+                explanation: "Mantap! Urutan ke-3 dari A2:A5 adalah \"Bandung\"."
+              }
+            ]
+          },
+          {
+            id: "10-3",
+            title: "Duet INDEX + MATCH (Cari ke Kiri!)",
+            icon: "⚡",
+            xpReward: 45,
+            lessonCard: {
+              badge: "Keunggulan Utama",
+              heading: "Bebas Mencari ke Kiri Maupun ke Kanan",
+              points: [
+                "Tidak peduli kolom hasil ada di sebelah kiri kolom pencarian, <b>INDEX + MATCH</b> tetap bekerja mulus!",
+                "Selain itu, rumus tidak akan rusak meski ada kolom baru disisipkan di tengah tabel."
+              ],
+              exampleCode: "=INDEX(A2:A4, MATCH(D2, B2:B4, 0))"
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Gunakan INDEX + MATCH di sel E2 untuk mencari Gaji (A2:A4 — di sebelah KIRI!) milik \"Nadia\" (D2) dari kolom Nama (B2:B4)!",
+                tip: "Gunakan =INDEX(A2:A4, MATCH(D2, B2:B4, 0))",
+                grid: [
+                  ["Gaji", "Nama", "", "Cari", "Hasil Gaji"],
+                  [8000000, "Rizky", "", "Nadia", "?"],
+                  [9500000, "Nadia", "", "", ""],
+                  [7500000, "Bagas", "", "", ""]
+                ],
+                targetCell: "E2",
+                expectedValue: 9500000,
+                mustContain: ["INDEX", "A2:A4", "MATCH", "D2", "B2:B4"],
+                chips: ["=", "INDEX(", "A2:A4", "MATCH(", "D2", "B2:B4", ",", "0", ")"],
+                explanation: "Luar biasa! Kamu berhasil menaklukkan kombinasi legend INDEX + MATCH!"
+              }
+            ]
+          },
+          {
+            id: "10-4",
+            title: "XLOOKUP — Raja Lookup Modern",
+            icon: "🚀",
+            xpReward: 45,
+            lessonCard: {
+              badge: "Excel 365 / 2021+",
+              heading: "XLOOKUP(kunci, kolom_cari, kolom_hasil, [jika_tdk_ada])",
+              points: [
+                "<b>XLOOKUP</b> menyederhanakan segalanya: cukup pilih kolom pencarian dan kolom hasilnya saja.",
+                "Otomatis mencari persis sama, bisa mencari ke kiri, dan sudah punya fitur anti-error bawaan di argumen ke-4!"
+              ],
+              exampleCode: '=XLOOKUP(D2, B2:B4, A2:A4, "Tidak Ada")'
+            },
+            questions: [
+              {
+                type: "formula_builder",
+                prompt: "Gunakan XLOOKUP di sel E2 untuk mencari Gaji (A2:A4) milik \"Nadia\" (D2) berdasarkan Nama (B2:B4)!",
+                tip: "Gunakan =XLOOKUP(D2, B2:B4, A2:A4)",
+                grid: [
+                  ["Gaji", "Nama", "", "Cari", "Hasil Gaji"],
+                  [8000000, "Rizky", "", "Nadia", "?"],
+                  [9500000, "Nadia", "", "", ""],
+                  [7500000, "Bagas", "", "", ""]
+                ],
+                targetCell: "E2",
+                expectedValue: 9500000,
+                mustContain: ["XLOOKUP", "D2", "B2:B4", "A2:A4"],
+                chips: ["=", "XLOOKUP(", "D2", "B2:B4", "A2:A4", ",", ")"],
+                explanation: "Sempurna! XLOOKUP jauh lebih ringkas dan anti ribet dibanding VLOOKUP."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 11 =================
+      {
+        unitId: 11,
+        title: "Unit 11: Keuangan, Filter & Array Dinamis",
+        subtitle: "Rumus bisnis modern yang memukau rekan kerja",
+        bgHeader: "bg-[#0EA5E9]",
+        borderHeader: "border-[#0284C7]",
+        levels: [
+          {
+            id: "11-1",
+            title: "PMT — Simulasi Cicilan Kredit",
+            icon: "🏦",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Rumus Keuangan",
+              heading: "PMT(bunga_per_bulan, jumlah_bulan, pokok_pinjaman)",
+              points: [
+                "<b>PMT</b> menghitung cicilan tetap bulanan untuk pinjaman/KPR.",
+                "Jika bunga tertulis per tahun (misal 12%/tahun), bagi 12 dulu (<code>12%/12</code>) dan ubah tahun ke bulan (<code>tahun*12</code>)."
+              ],
+              exampleCode: "=PMT(0.01, 12, 12000000)"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Pinjaman memiliki bunga 12% per tahun selama 2 tahun. Pada rumus PMT, berapa nilai bunga per bulan dan jumlah periode bulannya?",
+                tip: "1 tahun = 12 bulan.",
+                options: [
+                  { text: "Bunga = 12%/12 (1%) dan Periode = 2*12 (24 bulan)", correct: true },
+                  { text: "Bunga = 12% dan Periode = 2", correct: false },
+                  { text: "Bunga = 12%*12 dan Periode = 24", correct: false },
+                  { text: "Bunga = 1% dan Periode = 2", correct: false }
+                ],
+                explanation: "Cerdas! Satuan bunga dan periode harus konsisten (sama-sama bulanan)."
+              }
+            ]
+          },
+          {
+            id: "11-2",
+            title: "SUBTOTAL — Hitung Data Terfilter",
+            icon: "🔽",
+            xpReward: 35,
+            lessonCard: {
+              badge: "Rahasia Laporan Filter",
+              heading: "SUBTOTAL(9, range)",
+              points: [
+                "Jika tabel difilter, rumus <code>SUM</code> biasa tetap menjumlahkan baris yang tersembunyi!",
+                "Gunakan <b>=SUBTOTAL(9, B2:B100)</b> (kode <code>9</code> berarti SUM) agar hanya menjumlahkan baris yang tampak setelah difilter."
+              ],
+              exampleCode: "=SUBTOTAL(9, B2:B50)"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Mengapa =SUBTOTAL(9, B2:B50) lebih unggul daripada =SUM(B2:B50) saat kamu menggunakan fitur Filter pada tabel?",
+                tip: "Pikirkan baris-baris yang disembunyikan oleh Filter.",
+                options: [
+                  { text: "SUBTOTAL hanya menghitung baris yang terlihat setelah difilter", correct: true },
+                  { text: "SUBTOTAL mengubah warna sel otomatis", correct: false },
+                  { text: "SUM tidak bisa digunakan di atas 20 baris", correct: false },
+                  { text: "SUBTOTAL menghapus baris yang disembunyikan", correct: false }
+                ],
+                explanation: "Tepat sekali! Kode 9 pada SUBTOTAL adalah SUM dinamis yang mengikuti filter aktif."
+              }
+            ]
+          },
+          {
+            id: "11-3",
+            title: "UNIQUE & SORT — Daftar Unik Otomatis",
+            icon: "✨",
+            xpReward: 40,
+            lessonCard: {
+              badge: "Dynamic Array Formula",
+              heading: "=UNIQUE(range) & =SORT(range)",
+              points: [
+                "<b>=UNIQUE(A2:A100)</b> otomatis mengekstrak daftar nama kota/produk tanpa duplikat.",
+                "<b>=SORT(UNIQUE(A2:A100))</b> sekaligus mengurutkannya dari A sampai Z!"
+              ],
+              exampleCode: "=SORT(UNIQUE(A2:A50))"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Kamu memiliki 500 baris transaksi dan ingin memunculkan daftar nama cabang tanpa ada nama ganda (duplikat) menggunakan rumus. Fungsi apa yang dipakai?",
+                tip: "Berarti 'unik' dalam bahasa Inggris.",
+                options: [
+                  { text: "=UNIQUE(range)", correct: true },
+                  { text: "=SINGLE(range)", correct: false },
+                  { text: "=DISTINCT(range)", correct: false },
+                  { text: "=CLEAN(range)", correct: false }
+                ],
+                explanation: "Betul! UNIQUE adalah rumus modern yang sangat mempermudah pembuatan daftar ringkasan dinamis."
+              }
+            ]
+          },
+          {
+            id: "11-4",
+            title: "FILTER — Tarik Banyak Baris Otomatis",
+            icon: "🧲",
+            xpReward: 40,
+            lessonCard: {
+              badge: "Rumus Tercanggih Excel",
+              heading: "FILTER(tabel_data, syarat_kolom, [jika_kosong])",
+              points: [
+                "Berbeda dengan VLOOKUP yang hanya mengambil 1 baris pertama, <b>FILTER</b> menarik <b>SELURUH baris</b> yang memenuhi syarat secara dinamis!"
+              ],
+              exampleCode: '=FILTER(A2:C20, B2:B20="Lunas", "Kosong")'
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Apa kelebihan utama fungsi =FILTER() dibandingkan VLOOKUP?",
+                tip: "Bagaimana jika ada 15 transaksi untuk nama pelanggan yang sama?",
+                options: [
+                  { text: "FILTER mampu menarik seluruh baris yang cocok sekaligus, bukan hanya 1 baris pertama", correct: true },
+                  { text: "FILTER hanya bisa digunakan di Excel 2007", correct: false },
+                  { text: "FILTER tidak membutuhkan syarat sama sekali", correct: false },
+                  { text: "FILTER hanya bekerja untuk angka nol", correct: false }
+                ],
+                explanation: "Luar biasa! FILTER adalah senjata pamungkas untuk membuat laporan dinamis tanpa klik manual."
+              }
+            ]
+          }
+        ]
+      },
+
+      // ================= UNIT 12: MASTER PIVOT TABLE =================
+      {
+        unitId: 12,
+        title: "Unit 12: Master Pivot Table & Dashboard",
+        subtitle: "Rangkum puluhan ribu baris data dalam 5 detik tanpa menulis rumus!",
+        bgHeader: "bg-[#9333EA]",
+        borderHeader: "border-[#7E22CE]",
+        levels: [
+          {
+            id: "12-1",
+            title: "Syarat Tabel Sumber & Buat Pivot",
+            icon: "🔮",
+            xpReward: 40,
+            lessonCard: {
+              badge: "Langkah 1 Pivot Table",
+              heading: "Menyiapkan Tabel Sumber yang Sehat",
+              points: [
+                "<b>Pivot Table</b> merangkum ribuan baris data secara interaktif cukup dengan drag-and-drop.",
+                "<b>3 Syarat Wajib Tabel Sumber:</b> (1) Setiap kolom punya 1 baris judul (Header), (2) Tidak ada sel header yang di-<i>Merge</i>, (3) Tidak ada baris/kolom kosong total di tengah tabel.",
+                "Cara membuat: Klik sel di dalam tabel → tab <b>Insert → PivotTable</b>."
+              ],
+              exampleCode: "Insert → PivotTable → New Worksheet"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Mengapa judul kolom (Header) tabel sumber TIDAK BOLEH digabung (Merge Cells) sebelum membuat Pivot Table?",
+                tip: "Pivot Table membaca nama kolom sebagai nama Field.",
+                options: [
+                  { text: "Karena setiap kolom wajib memiliki 1 nama field unik agar bisa dibaca Pivot Table", correct: true },
+                  { text: "Karena Merge Cells membuat ukuran file jadi 10 GB", correct: false },
+                  { text: "Karena Pivot Table tidak bisa dipakai di komputer", correct: false },
+                  { text: "Boleh saja di-merge semua", correct: false }
+                ],
+                explanation: "Tepat sekali! Tabel sumber yang rapi (Tabular Data) adalah kunci utama suksesnya Pivot Table."
+              }
+            ]
+          },
+          {
+            id: "12-2",
+            title: "4 Area Sakti PivotTable Fields",
+            icon: "🧩",
+            xpReward: 45,
+            lessonCard: {
+              badge: "Menguasai Panel Pivot",
+              heading: "Rows, Columns, Values, dan Filters",
+              points: [
+                "<b>Rows (Baris):</b> Menampilkan kategori memanjang ke bawah.",
+                "<b>Columns (Kolom):</b> Menampilkan kategori menyamping ke kanan.",
+                "<b>Values (Σ Nilai):</b> Tempat field angka yang akan dihitung (Sum, Count, Average).",
+                "<b>Filters (Saringan):</b> Menyaring keseluruhan laporan berdasarkan kriteria tertentu."
+              ],
+              exampleCode: "Rows: Kota  |  Values: Sum of Omzet"
+            },
+            questions: [
+              {
+                type: "pivot_builder",
+                prompt: "TUGAS 1: Susun Pivot Table untuk melihat Total Omzet per Kota! (Rows: Kota, Values: Omzet)",
+                tip: "Pilih 'Kota' pada ROWS dan 'Omzet' pada VALUES.",
+                dataset: [
+                  { Kota: "Malang", Kategori: "Kopi", Omzet: 150000 },
+                  { Kota: "Surabaya", Kategori: "Kopi", Omzet: 250000 },
+                  { Kota: "Malang", Kategori: "Roti", Omzet: 100000 },
+                  { Kota: "Jakarta", Kategori: "Kopi", Omzet: 400000 },
+                  { Kota: "Surabaya", Kategori: "Roti", Omzet: 150000 }
+                ],
+                availableFields: ["Kota", "Kategori", "Omzet"],
+                targetConfig: {
+                  rows: "Kota",
+                  columns: "",
+                  values: "Omzet"
+                },
+                explanation: "Hebat! Kamu baru saja membangun Pivot Table pertamamu dalam sekejap!"
+              }
+            ]
+          },
+          {
+            id: "12-3",
+            title: "Matriks 2 Dimensi (Rows + Columns)",
+            icon: "🎛️",
+            xpReward: 50,
+            lessonCard: {
+              badge: "Cross-Tabulation",
+              heading: "Membandingkan Dua Kategori Sekaligus",
+              points: [
+                "Dengan mengisi <b>Rows</b> sekaligus <b>Columns</b>, kamu mendapatkan tabel matriks 2 arah lengkap dengan total baris dan Grand Total.",
+                "Kamu juga bisa klik kanan angka di Values → <b>Summarize Values By</b> (untuk ubah Sum ke Count/Average) atau <b>Show Values As → % of Grand Total</b>."
+              ],
+              exampleCode: "Rows: Kategori  |  Columns: Kota  |  Values: Sum of Omzet"
+            },
+            questions: [
+              {
+                type: "pivot_builder",
+                prompt: "TUGAS 2: Buat tabel perbandingan Omzet tiap Kategori (Rows) terhadap masing-masing Kota (Columns)!",
+                tip: "Atur Rows = Kategori, Columns = Kota, Values = Omzet.",
+                dataset: [
+                  { Kota: "Malang", Kategori: "Kopi", Omzet: 150000 },
+                  { Kota: "Surabaya", Kategori: "Kopi", Omzet: 250000 },
+                  { Kota: "Malang", Kategori: "Roti", Omzet: 100000 },
+                  { Kota: "Jakarta", Kategori: "Kopi", Omzet: 400000 },
+                  { Kota: "Surabaya", Kategori: "Roti", Omzet: 150000 }
+                ],
+                availableFields: ["Kota", "Kategori", "Omzet"],
+                targetConfig: {
+                  rows: "Kategori",
+                  columns: "Kota",
+                  values: "Omzet"
+                },
+                explanation: "Sempurna! Inilah laporan matriks 2 dimensi yang sangat disukai manajemen."
+              }
+            ]
+          },
+          {
+            id: "12-4",
+            title: "Slicer, Grouping Tanggal & Refresh",
+            icon: "🖱️",
+            xpReward: 55,
+            lessonCard: {
+              badge: "Dashboard Interaktif",
+              heading: "Tombol Filter Visual & Pembaruan Data",
+              points: [
+                "<b>Insert Slicer:</b> Membuat tombol-tombol filter visual cantik yang bisa diklik seperti aplikasi dashboard.",
+                "<b>Group Date:</b> Klik kanan tanggal di Pivot → <b>Group</b> untuk mengelompokkan otomatis per Bulan, Kuartal, atau Tahun.",
+                "<b>Refresh (Alt + F5):</b> Wajib diklik setiap kali data sumber diedit agar Pivot Table terbarui!"
+              ],
+              exampleCode: "PivotTable Analyze → Insert Slicer / Refresh"
+            },
+            questions: [
+              {
+                type: "multiple_choice",
+                prompt: "Setelah kamu mengubah beberapa angka pada tabel sumber asli, mengapa angka di Pivot Table tidak langsung berubah dan apa yang harus dilakukan?",
+                tip: "Pivot Table menyimpan salinan cache agar ringan.",
+                options: [
+                  { text: "Klik kanan pada Pivot Table lalu pilih 'Refresh' (atau tekan Alt + F5)", correct: true },
+                  { text: "Hapus Pivot Table lalu buat ulang dari awal", correct: false },
+                  { text: "Ketik ulang semua angka secara manual di Pivot Table", correct: false },
+                  { text: "Ubah semua rumus menjadi huruf kecil", correct: false }
+                ],
+                explanation: "Tepat sekali! Selalu lakukan 'Refresh' agar cache Pivot Table menyinkronkan data terbaru."
+              }
+            ]
+          },
+          {
+            id: "12-5",
+            title: "Ujian Akhir Grandmaster Excel!",
+            icon: "👑",
+            xpReward: 100,
+            lessonCard: {
+              badge: "Tantangan Terakhir",
+              heading: "Studi Kasus Laporan Penjualan Direktur",
+              points: [
+                "Kamu telah menempuh perjalanan dari tidak tahu apa-apa hingga menguasai puluhan rumus dan Pivot Table.",
+                "Selesaikan tantangan terakhir ini untuk menyandang gelar <b>Grandmaster Excel & Pivot Table</b>!"
+              ],
+              exampleCode: "Rows: Sales  |  Columns: Wilayah  |  Values: Sum of Penjualan"
+            },
+            questions: [
+              {
+                type: "pivot_builder",
+                prompt: "UJIAN AKHIR: Direktur meminta matriks kinerja Sales (Rows: Sales) di tiap Wilayah (Columns: Wilayah) berdasarkan total Penjualan (Values: Penjualan)!",
+                tip: "Atur Rows = Sales, Columns = Wilayah, Values = Penjualan.",
+                dataset: [
+                  { Sales: "Andi", Wilayah: "Barat", Penjualan: 3000000 },
+                  { Sales: "Bela", Wilayah: "Timur", Penjualan: 4500000 },
+                  { Sales: "Andi", Wilayah: "Timur", Penjualan: 2000000 },
+                  { Sales: "Cakra", Wilayah: "Barat", Penjualan: 5000000 }
+                ],
+                availableFields: ["Sales", "Wilayah", "Penjualan"],
+                targetConfig: {
+                  rows: "Sales",
+                  columns: "Wilayah",
+                  values: "Penjualan"
+                },
+                explanation: "SELAMAT! Kamu telah menaklukkan seluruh 12 Unit & 49 Level kurikulum Excel dari nol mutlak sampai Mahir Pivot Table!"
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. KAMUS RUMUS EXCEL LENGKAP (40+ FUNGSI DI CHEATSHEET TAB)
+    // =========================================================================
+    const FORMULA_DICTIONARY = [
+      { name: "SUM", cat: "Matematika", syntax: "=SUM(number1, [number2])", desc: "Menjumlahkan seluruh angka dalam sel atau rentang.", example: "=SUM(B2:B10)" },
+      { name: "AVERAGE", cat: "Statistik", syntax: "=AVERAGE(number1, [number2])", desc: "Menghitung nilai rata-rata dari sekumpulan angka.", example: "=AVERAGE(C2:C20)" },
+      { name: "MAX / MIN", cat: "Statistik", syntax: "=MAX(range) / =MIN(range)", desc: "Mencari nilai terbesar (MAX) atau terkecil (MIN).", example: "=MAX(D2:D50)" },
+      { name: "COUNT", cat: "Statistik", syntax: "=COUNT(range)", desc: "Menghitung banyaknya sel yang berisi ANGKA saja.", example: "=COUNT(B2:B15)" },
+      { name: "COUNTA", cat: "Statistik", syntax: "=COUNTA(range)", desc: "Menghitung banyaknya sel yang TIDAK KOSONG (teks maupun angka).", example: "=COUNTA(A2:A15)" },
+      { name: "COUNTBLANK", cat: "Statistik", syntax: "=COUNTBLANK(range)", desc: "Menghitung banyaknya sel yang benar-benar kosong.", example: "=COUNTBLANK(B2:B15)" },
+      { name: "LARGE / SMALL", cat: "Statistik", syntax: "=LARGE(range, k) / =SMALL(range, k)", desc: "Mencari nilai terbesar atau terkecil urutan ke-k (misal juara 2).", example: "=LARGE(B2:B10, 2)" },
+      { name: "ROUND", cat: "Pembulatan", syntax: "=ROUND(angka, jumlah_digit)", desc: "Membulatkan angka ke jumlah desimal tertentu sesuai aturan standar.", example: "=ROUND(A2, 0)" },
+      { name: "ROUNDUP / ROUNDDOWN", cat: "Pembulatan", syntax: "=ROUNDUP(angka, digit)", desc: "Memaksa pembulatan selalu ke atas (UP) atau selalu ke bawah (DOWN).", example: "=ROUNDUP(4.1, 0)" },
+      { name: "MOD", cat: "Matematika", syntax: "=MOD(angka, pembagi)", desc: "Mengembalikan sisa hasil pembagian.", example: "=MOD(25, 6)" },
+      { name: "ABS", cat: "Matematika", syntax: "=ABS(angka)", desc: "Mengubah angka negatif menjadi nilai mutlak (positif).", example: "=ABS(-150)" },
+      { name: "SUMPRODUCT", cat: "Matematika", syntax: "=SUMPRODUCT(array1, array2)", desc: "Mengalikan elemen antar rentang lalu menjumlahkan semuanya sekaligus.", example: "=SUMPRODUCT(B2:B5, C2:C5)" },
+      { name: "IF", cat: "Logika", syntax: "=IF(syarat, jika_benar, jika_salah)", desc: "Menguji suatu kondisi dan mengembalikan hasil berbeda sesuai kebenarannya.", example: '=IF(B2>=75, "Lulus", "Ulang")' },
+      { name: "AND / OR", cat: "Logika", syntax: "=AND(syarat1, syarat2) / =OR(...)", desc: "AND benar jika semua syarat terpenuhi; OR benar jika salah satu terpenuhi.", example: "=AND(B2>100, C2=100)" },
+      { name: "IFS", cat: "Logika", syntax: "=IFS(syarat1, hasil1, syarat2, hasil2)", desc: "Menguji banyak kondisi berurutan tanpa menumpuk banyak IF.", example: '=IFS(B2>=90,"A", B2>=80,"B")' },
+      { name: "IFERROR", cat: "Logika", syntax: "=IFERROR(rumus, nilai_jika_error)", desc: "Menangkap pesan error (#N/A, #DIV/0!) dan menggantinya dengan pesan rapi.", example: '=IFERROR(A2/B2, 0)' },
+      { name: "COUNTIF", cat: "Kriteria", syntax: "=COUNTIF(range, kriteria)", desc: "Menghitung jumlah sel yang memenuhi 1 kriteria tertentu.", example: '=COUNTIF(B2:B20, "Hadir")' },
+      { name: "COUNTIFS", cat: "Kriteria", syntax: "=COUNTIFS(range1, krit1, range2, krit2)", desc: "Menghitung jumlah baris yang memenuhi banyak kriteria sekaligus.", example: '=COUNTIFS(A2:A10,"Jakarta",B2:B10,"Lunas")' },
+      { name: "SUMIF", cat: "Kriteria", syntax: "=SUMIF(range_kriteria, kriteria, range_jumlah)", desc: "Menjumlahkan angka hanya pada baris yang memenuhi 1 kriteria.", example: '=SUMIF(A2:A10, "Kopi", C2:C10)' },
+      { name: "SUMIFS", cat: "Kriteria", syntax: "=SUMIFS(range_jumlah, range1, krit1, ...)", desc: "Menjumlahkan angka dengan banyak syarat sekaligus.", example: '=SUMIFS(C2:C10, A2:A10,"Kopi", B2:B10,"Malang")' },
+      { name: "AVERAGEIF", cat: "Kriteria", syntax: "=AVERAGEIF(range_krit, krit, range_rata)", desc: "Menghitung rata-rata angka berdasarkan kriteria tertentu.", example: '=AVERAGEIF(A2:A10, "Malang", B2:B10)' },
+      { name: "LEFT / RIGHT / MID", cat: "Teks", syntax: "=LEFT(teks, jml) / =MID(teks, mulai, jml)", desc: "Mengambil sebagian karakter teks dari kiri, kanan, atau tengah.", example: "=LEFT(A2, 3)" },
+      { name: "LEN", cat: "Teks", syntax: "=LEN(teks)", desc: "Menghitung jumlah total karakter dalam sebuah sel.", example: "=LEN(A2)" },
+      { name: "FIND / SEARCH", cat: "Teks", syntax: "=FIND(teks_cari, di_teks)", desc: "Mencari nomor posisi urutan suatu huruf/simbol dalam teks.", example: '=FIND("@", A2)' },
+      { name: "UPPER / LOWER / PROPER", cat: "Teks", syntax: "=PROPER(teks)", desc: "Mengubah huruf kapital (BESAR semua, kecil semua, atau Kapital Awal Kata).", example: "=PROPER(A2)" },
+      { name: "TRIM", cat: "Teks", syntax: "=TRIM(teks)", desc: "Menghapus spasi berlebih yang tidak perlu pada teks.", example: "=TRIM(A2)" },
+      { name: "CONCAT / TEXTJOIN", cat: "Teks", syntax: '=TEXTJOIN(", ", TRUE, A2:C2)', desc: "Menggabungkan beberapa teks/sel menjadi satu kalimat.", example: '=A2&" "&B2' },
+      { name: "TODAY / NOW", cat: "Tanggal", syntax: "=TODAY() / =NOW()", desc: "Menampilkan tanggal hari ini atau tanggal beserta jam saat ini.", example: "=TODAY()" },
+      { name: "DAY / MONTH / YEAR", cat: "Tanggal", syntax: "=YEAR(tgl) / =MONTH(tgl) / =DAY(tgl)", desc: "Mengekstrak komponen hari, bulan, atau tahun dari sebuah tanggal.", example: "=YEAR(A2)" },
+      { name: "DATEDIF", cat: "Tanggal", syntax: '=DATEDIF(tgl_awal, tgl_akhir, "Y")', desc: "Menghitung selisih umur atau masa kerja dalam Tahun (Y), Bulan (M), atau Hari (D).", example: '=DATEDIF(A2, TODAY(), "Y")' },
+      { name: "NETWORKDAYS / EDATE", cat: "Tanggal", syntax: "=NETWORKDAYS(awal, akhir) / =EDATE(tgl, bln)", desc: "Menghitung hari kerja (tanpa akhir pekan) atau tanggal jatuh tempo N bulan.", example: "=EDATE(A2, 12)" },
+      { name: "VLOOKUP", cat: "Pencarian", syntax: "=VLOOKUP(kunci, tabel, no_kolom, FALSE)", desc: "Mencari data secara vertikal pada kolom pertama tabel referensi.", example: "=VLOOKUP(A2, $E$2:$G$10, 3, FALSE)" },
+      { name: "HLOOKUP", cat: "Pencarian", syntax: "=HLOOKUP(kunci, tabel, no_baris, FALSE)", desc: "Mencari data secara horizontal pada baris pertama tabel referensi.", example: "=HLOOKUP(A2, $A$4:$D$5, 2, FALSE)" },
+      { name: "INDEX & MATCH", cat: "Pencarian", syntax: "=INDEX(kolom_hasil, MATCH(kunci, kolom_cari, 0))", desc: "Kombinasi fleksibel mencari ke kiri maupun ke kanan.", example: "=INDEX(A2:A10, MATCH(E2, B2:B10, 0))" },
+      { name: "XLOOKUP", cat: "Pencarian", syntax: "=XLOOKUP(kunci, kolom_cari, kolom_hasil, [tdk_ada])", desc: "Pengganti modern VLOOKUP yang super fleksibel dan anti ribet.", example: '=XLOOKUP(D2, B2:B9, A2:A9, "Kosong")' },
+      { name: "PMT", cat: "Keuangan", syntax: "=PMT(bunga_bln, periode_bln, pinjaman)", desc: "Menghitung angsuran/cicilan tetap per bulan untuk pinjaman.", example: "=PMT(0.12/12, 24, 10000000)" },
+      { name: "SUBTOTAL", cat: "Database", syntax: "=SUBTOTAL(9, range)", desc: "Menjumlahkan/menghitung hanya baris yang tampak setelah tabel difilter.", example: "=SUBTOTAL(9, B2:B100)" },
+      { name: "UNIQUE / SORT / FILTER", cat: "Array Dinamis", syntax: "=FILTER(tabel, syarat) / =UNIQUE(range)", desc: "Menarik daftar unik, mengurutkan, atau menyaring banyak baris otomatis.", example: '=FILTER(A2:C20, B2:B20="Lunas")' },
+      { name: "PIVOT TABLE", cat: "Analisis Data", syntax: "Insert → PivotTable (Rows, Columns, Values, Filters)", desc: "Fitur interaktif merangkum ribuan baris data menjadi laporan ringkas tanpa rumus.", example: "Rows: Kota | Columns: Produk | Values: Sum of Omzet" }
+    ];
+
+    // =========================================================================
+    // 5. STATE MANAGEMENT & LOCAL STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'excellingo_id_save_v1';
+
+    let userState = {
+      xp: 0,
+      gems: 100,
+      hearts: 5,
+      streak: 1,
+      completedLevels: [],
+      activeTab: 'learn',
+      sandboxGrid: [
+        ["Produk", "Harga", "Qty", "Total"],
+        ["Kopi Arabika", 45000, 3, "=B2*C2"],
+        ["Teh Matcha", 30000, 4, "=B3*C3"],
+        ["Cokelat Bubuk", 35000, 2, "=B4*C4"],
+        ["Total Omzet", "", "", "=SUM(D2:D4)"]
+      ],
+      sandboxSelectedCell: { r: 4, c: 3 },
+      sandboxPivot: {
+        rows: "Wilayah",
+        columns: "",
+        values: "Omzet"
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userState = { ...userState, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch (e) {}
+      updateHUD();
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-streak').textContent = userState.streak;
+      document.getElementById('hud-xp').textContent = userState.xp;
+      document.getElementById('hud-gems').textContent = userState.gems;
+      document.getElementById('hud-hearts').textContent = userState.hearts;
+    }
+
+    // =========================================================================
+    // 6. NAVIGASI TAB & RENDER TAMPILAN UTAMA
+    // =========================================================================
+    function switchTab(tabName) {
+      SoundFX.tap();
+      userState.activeTab = tabName;
+      saveState();
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-emerald-50', 'text-[#107C41]', 'border', 'border-emerald-200');
+        btn.classList.add('text-slate-400');
+      });
+
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-400');
+        activeBtn.classList.add('bg-emerald-50', 'text-[#107C41]', 'border', 'border-emerald-200');
+      }
+
+      const main = document.getElementById('main-content');
+      if (tabName === 'learn') renderLearnPath(main);
+      else if (tabName === 'sandbox') renderSandbox(main);
+      else if (tabName === 'cheatsheet') renderCheatsheet(main);
+      else if (tabName === 'profile') renderProfile(main);
+    }
+
+    function getAllLevelsFlat() {
+      const list = [];
+      CURRICULUM.forEach(u => u.levels.forEach(l => list.push({ ...l, unitId: u.unitId })));
+      return list;
+    }
+
+    function isLevelUnlocked(levelId) {
+      const all = getAllLevelsFlat();
+      const idx = all.findIndex(l => l.id === levelId);
+      if (idx <= 0) return true;
+      const prevLevelId = all[idx - 1].id;
+      return userState.completedLevels.includes(prevLevelId);
+    }
+
+    // ---------------- TAB 1: JALUR BELAJAR DUOLINGO PATH ----------------
+    function renderLearnPath(container) {
+      const totalLevels = getAllLevelsFlat().length;
+      const doneCount = userState.completedLevels.length;
+      const pct = Math.round((doneCount / totalLevels) * 100);
+
+      let unitNavPills = CURRICULUM.map(u => `
+        <button onclick="scrollToUnit(${u.unitId})" class="shrink-0 text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:border-[#107C41] hover:text-[#107C41] shadow-2xs transition">
+          Unit ${u.unitId}
+        </button>
+      `).join('');
+
+      let html = `
+        <div class="px-4 pt-3 pb-2">
+          <!-- Banner Progres Keseluruhan -->
+          <div class="bg-gradient-to-r from-[#107C41] to-[#21A366] text-white rounded-3xl p-4 shadow-md mb-3 relative overflow-hidden">
+            <div class="flex justify-between items-center relative z-10">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider font-extrabold bg-white/20 px-2.5 py-0.5 rounded-full">12 Unit • ${totalLevels} Level</span>
+                <h2 class="text-lg font-black mt-1">Nol Mutlak → Master Pivot</h2>
+                <p class="text-xs text-emerald-100 font-semibold mt-0.5">${doneCount} dari ${totalLevels} level dikuasai (${pct}%)</p>
+              </div>
+              <div class="text-4xl animate-float">📊</div>
+            </div>
+            <div class="w-full h-2.5 bg-black/20 rounded-full mt-3 overflow-hidden">
+              <div class="h-full bg-amber-300 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+
+          <!-- Navigasi Cepat Lompat ke Unit -->
+          <div class="flex gap-1.5 overflow-x-auto pb-2 mb-3 no-scrollbar">
+            ${unitNavPills}
+          </div>
+      `;
+
+      // Pola zig-zag khas Duolingo
+      const offsets = ['translate-x-0', '-translate-x-10', '-translate-x-14', '-translate-x-6', 'translate-x-6', 'translate-x-14', 'translate-x-10'];
+      let stepCounter = 0;
+
+      CURRICULUM.forEach((unit) => {
+        html += `
+          <div id="unit-block-${unit.unitId}" class="mb-8 scroll-mt-16">
+            <!-- Header Unit -->
+            <div class="${unit.bgHeader} text-white rounded-2xl p-4 border-b-4 ${unit.borderHeader} shadow-sm mb-6">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="font-black text-base tracking-tight">${unit.title}</h3>
+                  <p class="text-xs text-white/90 font-semibold mt-0.5">${unit.subtitle}</p>
+                </div>
+                <span class="bg-white/20 text-white text-xs font-extrabold px-2.5 py-1 rounded-xl shrink-0">Unit ${unit.unitId}/12</span>
+              </div>
+            </div>
+
+            <!-- Node Level Zig-Zag -->
+            <div class="flex flex-col items-center gap-5 relative py-1">
+        `;
+
+        unit.levels.forEach((lvl) => {
+          const completed = userState.completedLevels.includes(lvl.id);
+          const unlocked = isLevelUnlocked(lvl.id);
+          const isCurrent = unlocked && !completed;
+          const offsetClass = offsets[stepCounter % offsets.length];
+          stepCounter++;
+
+          let btnStyle = '';
+          if (completed) {
+            btnStyle = 'bg-[#FFC800] border-[#E5A500] text-amber-950';
+          } else if (isCurrent) {
+            btnStyle = 'bg-[#58CC02] border-[#46A302] text-white ring-4 ring-lime-200';
+          } else {
+            btnStyle = 'bg-slate-200 border-slate-300 text-slate-400';
+          }
+
+          html += `
+            <div class="flex flex-col items-center ${offsetClass} transition-transform">
+              ${isCurrent ? `<div class="mb-1.5 bg-white border-2 border-[#58CC02] text-[#46A302] font-black text-[11px] px-3 py-0.5 rounded-xl shadow-sm animate-bounce">MULAI DI SINI</div>` : ''}
+              <button
+                onclick="startLevel('${lvl.id}')"
+                class="btn-duo w-20 h-20 rounded-full border-b-[6px] flex flex-col items-center justify-center shadow-md relative ${btnStyle}">
+                <span class="text-2xl">${unlocked ? lvl.icon : '🔒'}</span>
+                <span class="text-[10px] font-black mt-0.5 tracking-wider">${completed ? '★★★' : lvl.id}</span>
+              </button>
+              <div class="mt-1.5 text-center max-w-[165px]">
+                <p class="text-xs font-extrabold ${unlocked ? 'text-slate-700' : 'text-slate-400'} leading-tight">${lvl.title}</p>
+                <span class="text-[10px] font-bold ${completed ? 'text-amber-600' : 'text-slate-400'}">+${lvl.xpReward} XP</span>
+              </div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function scrollToUnit(unitId) {
+      SoundFX.tap();
+      const el = document.getElementById(`unit-block-${unitId}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ---------------- TAB 2: LAB EXCEL & SIMULATOR PIVOT ----------------
+    function renderSandbox(container) {
+      const { r, c } = userState.sandboxSelectedCell;
+      const rawVal = userState.sandboxGrid[r][c];
+      const colNames = ['A', 'B', 'C', 'D'];
+
+      let tableRowsHtml = '';
+      for (let rowIdx = 0; rowIdx < userState.sandboxGrid.length; rowIdx++) {
+        tableRowsHtml += `<tr>
+          <th class="bg-slate-100 text-slate-500 text-xs font-bold px-2 py-1.5 text-center w-8">${rowIdx + 1}</th>`;
+        for (let colIdx = 0; colIdx < 4; colIdx++) {
+          const cellRaw = userState.sandboxGrid[rowIdx][colIdx];
+          const displayVal = (typeof cellRaw === 'string' && cellRaw.startsWith('='))
+            ? evaluateExcelFormula(cellRaw, userState.sandboxGrid)
+            : cellRaw;
+          const isSel = (rowIdx === r && colIdx === c);
+          const isNum = typeof displayVal === 'number';
+          tableRowsHtml += `
+            <td onclick="selectSandboxCell(${rowIdx}, ${colIdx})"
+                class="px-2 py-2 text-xs font-mono cursor-pointer transition ${isSel ? 'excel-cell-selected font-bold text-emerald-900' : 'bg-white text-slate-700'} ${isNum ? 'text-right' : 'text-left'}">
+              ${isNum ? displayVal.toLocaleString('id-ID') : displayVal}
+            </td>`;
+        }
+        tableRowsHtml += `</tr>`;
+      }
+
+      // Hitung Pivot Table Sandbox dinamis
+      const sandboxDataset = [
+        { Wilayah: "Barat", Kategori: "Kopi", Omzet: 450000 },
+        { Wilayah: "Timur", Kategori: "Kopi", Omzet: 600000 },
+        { Wilayah: "Barat", Kategori: "Snack", Omzet: 250000 },
+        { Wilayah: "Tengah", Kategori: "Kopi", Omzet: 500000 },
+        { Wilayah: "Timur", Kategori: "Snack", Omzet: 300000 }
+      ];
+      const pivotPreviewHtml = buildDynamicPivotHTML(
+        sandboxDataset,
+        userState.sandboxPivot.rows,
+        userState.sandboxPivot.columns,
+        userState.sandboxPivot.values
+      );
+
+      container.innerHTML = `
+        <div class="p-4 space-y-6">
+          <!-- Bagian 1: Mini Spreadsheet Evaluator -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <h2 class="font-black text-base text-slate-800">🧪 Lab Rumus Excel Live</h2>
+                <p class="text-xs text-slate-500 font-semibold">Ketuk sel mana saja & uji rumus Excel sungguhan!</p>
+              </div>
+              <button onclick="resetSandboxGrid()" class="text-xs font-extrabold text-sky-600 bg-sky-50 px-2.5 py-1 rounded-xl border border-sky-200">Reset</button>
+            </div>
+
+            <!-- Formula Bar -->
+            <div class="flex items-center gap-2 bg-slate-50 border-2 border-slate-200 rounded-xl px-2.5 py-1.5 mb-3">
+              <span class="font-mono font-extrabold text-xs text-[#107C41] bg-emerald-100 px-2 py-0.5 rounded">${colNames[c]}${r + 1}</span>
+              <span class="font-mono font-bold text-slate-400 text-sm">fx</span>
+              <input id="sandbox-formula-input"
+                     type="text"
+                     value="${String(rawVal).replace(/"/g, '&quot;')}"
+                     onchange="updateSandboxCell(this.value)"
+                     onkeydown="if(event.key==='Enter') updateSandboxCell(this.value)"
+                     class="flex-1 bg-transparent font-mono text-xs font-bold text-slate-800 focus:outline-none"
+                     placeholder="Ketik angka atau =SUM(B2:B4)..." />
+              <button onclick="updateSandboxCell(document.getElementById('sandbox-formula-input').value)" class="bg-[#107C41] text-white text-xs font-black px-2.5 py-1 rounded-lg">OK</button>
+            </div>
+
+            <!-- Grid Table -->
+            <div class="overflow-x-auto rounded-xl border border-slate-300">
+              <table class="w-full excel-grid-table border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-600 text-xs font-extrabold">
+                    <th class="w-8 py-1"></th>
+                    <th class="py-1">A</th>
+                    <th class="py-1">B</th>
+                    <th class="py-1">C</th>
+                    <th class="py-1">D</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRowsHtml}</tbody>
+              </table>
+            </div>
+
+            <!-- Quick Preset Rumus -->
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              <button onclick="applySandboxPreset('=SUM(D2:D4)')" class="text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-lg">=SUM(D2:D4)</button>
+              <button onclick="applySandboxPreset('=AVERAGE(D2:D4)')" class="text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-lg">=AVERAGE(D2:D4)</button>
+              <button onclick="applySandboxPreset('=MAX(B2:B4)')" class="text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-lg">=MAX(B2:B4)</button>
+              <button onclick="applySandboxPreset('=IF(D2>100000,&quot;Laris&quot;,&quot;Normal&quot;)')" class="text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-1 rounded-lg">=IF(...)</button>
+            </div>
+          </div>
+
+          <!-- Bagian 2: Simulator Pivot Table Bebas -->
+          <div class="bg-white rounded-3xl border-2 border-purple-200 p-4 shadow-sm">
+            <h2 class="font-black text-base text-purple-900">🔮 Simulator Pivot Table Bebas</h2>
+            <p class="text-xs text-slate-500 font-semibold mb-3">Ubah konfigurasi Rows, Columns & Values untuk melihat hasil Pivot seketika.</p>
+
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <div>
+                <label class="block text-[10px] font-black uppercase text-purple-700 mb-1">Rows (Baris)</label>
+                <select onchange="updateSandboxPivot('rows', this.value)" class="w-full text-xs font-bold bg-purple-50 border border-purple-200 rounded-xl p-2">
+                  <option value="" ${userState.sandboxPivot.rows===''?'selected':''}>- Kosong -</option>
+                  <option value="Wilayah" ${userState.sandboxPivot.rows==='Wilayah'?'selected':''}>Wilayah</option>
+                  <option value="Kategori" ${userState.sandboxPivot.rows==='Kategori'?'selected':''}>Kategori</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-black uppercase text-sky-700 mb-1">Columns (Kolom)</label>
+                <select onchange="updateSandboxPivot('columns', this.value)" class="w-full text-xs font-bold bg-sky-50 border border-sky-200 rounded-xl p-2">
+                  <option value="" ${userState.sandboxPivot.columns===''?'selected':''}>- Kosong -</option>
+                  <option value="Wilayah" ${userState.sandboxPivot.columns==='Wilayah'?'selected':''}>Wilayah</option>
+                  <option value="Kategori" ${userState.sandboxPivot.columns==='Kategori'?'selected':''}>Kategori</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-black uppercase text-emerald-700 mb-1">Values (Σ)</label>
+                <select onchange="updateSandboxPivot('values', this.value)" class="w-full text-xs font-bold bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                  <option value="Omzet" selected>Sum of Omzet</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200">
+              <div class="text-[11px] font-extrabold text-slate-500 mb-2">Hasil Pivot Table Live:</div>
+              ${pivotPreviewHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectSandboxCell(r, c) {
+      SoundFX.tap();
+      userState.sandboxSelectedCell = { r, c };
+      renderSandbox(document.getElementById('main-content'));
+    }
+
+    function updateSandboxCell(newVal) {
+      const { r, c } = userState.sandboxSelectedCell;
+      const num = Number(newVal);
+      userState.sandboxGrid[r][c] = (!isNaN(num) && newVal.trim() !== '') ? num : newVal;
+      saveState();
+      renderSandbox(document.getElementById('main-content'));
+      openToast('Sel diperbarui!');
+    }
+
+    function applySandboxPreset(formula) {
+      userState.sandboxSelectedCell = { r: 4, c: 3 };
+      updateSandboxCell(formula);
+    }
+
+    function resetSandboxGrid() {
+      userState.sandboxGrid = [
+        ["Produk", "Harga", "Qty", "Total"],
+        ["Kopi Arabika", 45000, 3, "=B2*C2"],
+        ["Teh Matcha", 30000, 4, "=B3*C3"],
+        ["Cokelat Bubuk", 35000, 2, "=B4*C4"],
+        ["Total Omzet", "", "", "=SUM(D2:D4)"]
+      ];
+      userState.sandboxSelectedCell = { r: 4, c: 3 };
+      saveState();
+      renderSandbox(document.getElementById('main-content'));
+      openToast('Tabel Lab direset ke awal');
+    }
+
+    function updateSandboxPivot(zone, val) {
+      userState.sandboxPivot[zone] = val;
+      saveState();
+      renderSandbox(document.getElementById('main-content'));
+    }
+
+    // ---------------- TAB 3: KAMUS RUMUS EXCEL ----------------
+    function renderCheatsheet(container, filterQuery = '') {
+      const q = filterQuery.toLowerCase();
+      const filtered = FORMULA_DICTIONARY.filter(item =>
+        item.name.toLowerCase().includes(q) ||
+        item.cat.toLowerCase().includes(q) ||
+        item.desc.toLowerCase().includes(q)
+      );
+
+      let cardsHtml = filtered.map(f => `
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-3.5 shadow-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-black text-base text-[#107C41]">${f.name}</span>
+            <span class="text-[10px] font-extrabold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full">${f.cat}</span>
+          </div>
+          <p class="text-xs text-slate-600 font-semibold leading-relaxed mb-2">${f.desc}</p>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-2 font-mono text-[11px] text-slate-700 space-y-1">
+            <div><span class="text-slate-400 font-bold">Sintaks:</span> ${f.syntax}</div>
+            <div><span class="text-emerald-600 font-bold">Contoh:</span> <span class="font-bold text-emerald-900">${f.example}</span></div>
+          </div>
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="p-4 space-y-4">
+          <div>
+            <h2 class="font-black text-lg text-slate-800">📖 Kamus Pintar Rumus Excel</h2>
+            <p class="text-xs text-slate-500 font-semibold">Referensi cepat syntax dan contoh penggunaan fungsi Excel.</p>
+          </div>
+
+          <input type="text"
+                 value="${filterQuery}"
+                 oninput="renderCheatsheet(document.getElementById('main-content'), this.value)"
+                 placeholder="Cari rumus (misal: VLOOKUP, IF, SUMIF, Pivot)..."
+                 class="w-full bg-white border-2 border-slate-200 focus:border-[#107C41] rounded-2xl px-4 py-2.5 text-sm font-bold outline-none" />
+
+          <div class="space-y-3">
+            ${cardsHtml || '<p class="text-center text-sm text-slate-400 py-8 font-bold">Rumus tidak ditemukan.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    // ---------------- TAB 4: PROFIL, PENCAPAIAN & STATUS ANDROID ----------------
+    function renderProfile(container) {
+      let rankTitle = "Pemula Spreadsheet";
+      if (userState.xp >= 500) rankTitle = "Grandmaster Pivot & Data";
+      else if (userState.xp >= 250) rankTitle = "Analis Data Senior";
+      else if (userState.xp >= 100) rankTitle = "Spesialis Rumus Kantor";
+
+      const completedCount = userState.completedLevels.length;
+
+      container.innerHTML = `
+        <div class="p-4 space-y-5">
+          <!-- Kartu Profil -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-5 text-center shadow-sm">
+            <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-[#107C41] to-[#58CC02] text-white text-4xl flex items-center justify-center shadow-md border-4 border-emerald-100">
+              🧑‍💻
+            </div>
+            <h2 class="font-black text-lg text-slate-800 mt-3">Pejuang Excel Indonesia</h2>
+            <span class="inline-block mt-1 bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full">
+              🏅 ${rankTitle}
+            </span>
+
+            <div class="grid grid-cols-3 gap-2 mt-5 pt-4 border-t border-slate-100">
+              <div class="bg-slate-50 rounded-2xl p-2.5">
+                <div class="text-lg font-black text-amber-500">⚡ ${userState.xp}</div>
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase">Total XP</div>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-2.5">
+                <div class="text-lg font-black text-emerald-600">✅ ${completedCount}/${getAllLevelsFlat().length}</div>
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase">Level Lulus</div>
+              </div>
+              <div class="bg-slate-50 rounded-2xl p-2.5">
+                <div class="text-lg font-black text-orange-500">🔥 ${userState.streak}</div>
+                <div class="text-[10px] font-extrabold text-slate-400 uppercase">Hari Streak</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panduan Jalankan / Pasang di Android -->
+          <div class="bg-emerald-50 rounded-3xl border-2 border-emerald-200 p-4 space-y-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">📱</span>
+              <h3 class="font-black text-sm text-emerald-900">Siap Dijalankan & Diinstal di Android</h3>
+            </div>
+            <p class="text-xs text-emerald-800 font-semibold leading-relaxed">
+              Aplikasi ini telah dioptimalkan untuk layar sentuh Android (PWA & WebView/APK Ready):
+            </p>
+            <ul class="text-xs text-emerald-900 font-semibold space-y-1.5 list-disc pl-4">
+              <li><b>Instal Langsung via Chrome Android:</b> Buka tautan aplikasi ini di Google Chrome HP Android → ketuk ikon <b>⋮ (Menu)</b> → pilih <b>"Tambahkan ke Layar Utama" / "Install App"</b>.</li>
+              <li><b>Build menjadi File .APK / Play Store:</b> Setelah seluruh fitur dan materi kamu anggap sempurna, aplikasi single-file ini siap dibungkus menggunakan <b>Capacitor / Cordova / Trusted Web Activity (TWA)</b> menjadi file <code>.apk</code> native Android.</li>
+            </ul>
+          </div>
+
+          <!-- Reset Progres -->
+          <div class="pt-2">
+            <button onclick="confirmResetProgress()" class="w-full py-3 rounded-2xl border-2 border-rose-200 text-rose-600 font-extrabold text-xs hover:bg-rose-50 transition">
+              Reset Semua Progres Belajar
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. ENGINE ARENA PELAJARAN INTERAKTIF (DUOLINGO LESSON RUNNER + KARTU MATERI)
+    // =========================================================================
+    let activeSession = {
+      level: null,
+      showingLessonCard: true,
+      qIndex: 0,
+      userFormula: "",
+      selectedOptionIdx: null,
+      selectedCell: null,
+      pivotState: { rows: "", columns: "", values: "" },
+      isAnswered: false,
+      isCorrect: false
+    };
+
+    function startLevel(levelId) {
+      if (!isLevelUnlocked(levelId)) {
+        SoundFX.wrong();
+        openToast("Selesaikan level sebelumnya terlebih dahulu! 🔒");
+        return;
+      }
+      if (userState.hearts <= 0) {
+        openShopModal();
+        return;
+      }
+
+      const levelObj = getAllLevelsFlat().find(l => l.id === levelId);
+      if (!levelObj) return;
+
+      SoundFX.tap();
+      activeSession = {
+        level: levelObj,
+        showingLessonCard: Boolean(levelObj.lessonCard),
+        qIndex: 0,
+        userFormula: "",
+        selectedOptionIdx: null,
+        selectedCell: null,
+        pivotState: { rows: "", columns: "", values: "" },
+        isAnswered: false,
+        isCorrect: false
+      };
+
+      document.getElementById('lesson-overlay').classList.remove('hidden');
+      if (activeSession.showingLessonCard) {
+        renderLessonIntroCard();
+      } else {
+        renderCurrentQuestion();
+      }
+    }
+
+    function renderLessonIntroCard() {
+      const { level } = activeSession;
+      const card = level.lessonCard;
+      document.getElementById('lesson-progress-bar').style.width = '5%';
+      document.getElementById('lesson-hearts').textContent = userState.hearts;
+
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'fixed bottom-0 w-full max-w-md bg-white border-t-2 border-slate-200 p-4 z-50';
+      document.getElementById('feedback-banner').classList.add('hidden');
+      document.getElementById('btn-hint').classList.add('hidden');
+
+      const btnCheck = document.getElementById('btn-check-answer');
+      btnCheck.textContent = 'MULAI LATIHAN SOAL →';
+      btnCheck.className = 'btn-duo flex-1 py-3.5 rounded-2xl bg-[#1CB0F6] text-white border-b-4 border-[#1899D6] font-black text-base tracking-wide uppercase';
+
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = `
+        <div class="animate-pop space-y-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-black uppercase tracking-wider bg-sky-100 text-sky-800 px-3 py-1 rounded-full">
+              📖 ${card.badge || 'Materi Pemula'}
+            </span>
+            <span class="text-xs font-extrabold text-slate-400">Level ${level.id}</span>
+          </div>
+
+          <div class="bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-3xl p-5 shadow-xs">
+            <div class="text-3xl mb-2">${level.icon}</div>
+            <h2 class="text-xl font-black text-slate-800 leading-snug">${card.heading}</h2>
+
+            <ul class="mt-4 space-y-3">
+              ${card.points.map(pt => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-700 font-semibold leading-relaxed">
+                  <span class="w-5 h-5 rounded-full bg-[#107C41] text-white text-xs font-black flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                  <span>${pt}</span>
+                </li>
+              `).join('')}
+            </ul>
+
+            ${card.exampleCode ? `
+              <div class="mt-4 bg-slate-900 text-emerald-300 font-mono text-xs font-bold p-3.5 rounded-2xl border border-slate-700">
+                <div class="text-[10px] uppercase text-slate-400 mb-1">Contoh Penulisan:</div>
+                ${card.exampleCode}
+              </div>
+            ` : ''}
+          </div>
+
+          <p class="text-xs text-center text-slate-400 font-bold">
+            💡 Kamu bisa membuka kembali catatan materi ini kapan saja saat mengerjakan soal.
+          </p>
+        </div>
+      `;
+    }
+
+    function openStudyCardModal() {
+      const card = activeSession.level && activeSession.level.lessonCard;
+      if (!card) return;
+      SoundFX.tap();
+      showModal(`
+        <div>
+          <span class="text-[10px] font-black uppercase bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">📖 Catatan Materi</span>
+          <h3 class="font-black text-base text-slate-800 mt-1.5">${card.heading}</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-700 font-semibold leading-relaxed list-disc pl-4">
+            ${card.points.map(p => `<li>${p}</li>`).join('')}
+          </ul>
+          ${card.exampleCode ? `<div class="mt-3 bg-slate-900 text-emerald-300 font-mono text-[11px] p-2.5 rounded-xl">${card.exampleCode}</div>` : ''}
+          <button onclick="closeModal()" class="btn-duo w-full mt-4 py-3 rounded-2xl bg-[#1CB0F6] text-white border-b-4 border-[#1899D6] font-black text-xs uppercase">KEMBALI KE SOAL</button>
+        </div>
+      `);
+    }
+
+    function renderCurrentQuestion() {
+      const { level, qIndex } = activeSession;
+      const q = level.questions[qIndex];
+      const progressPct = Math.round(((qIndex + 0.3) / level.questions.length) * 100);
+
+      document.getElementById('lesson-progress-bar').style.width = `${Math.max(12, progressPct)}%`;
+      document.getElementById('lesson-hearts').textContent = userState.hearts;
+
+      // Reset footer state
+      activeSession.isAnswered = false;
+      activeSession.isCorrect = false;
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'fixed bottom-0 w-full max-w-md bg-white border-t-2 border-slate-200 p-4 z-50 transition-colors duration-200';
+      document.getElementById('feedback-banner').classList.add('hidden');
+      document.getElementById('btn-hint').classList.remove('hidden');
+
+      const btnCheck = document.getElementById('btn-check-answer');
+      btnCheck.textContent = 'PERIKSA';
+      btnCheck.className = 'btn-duo flex-1 py-3.5 rounded-2xl bg-[#58CC02] text-white border-b-4 border-[#46A302] font-black text-base tracking-wide uppercase';
+
+      const body = document.getElementById('lesson-body');
+      let html = `
+        <div class="animate-pop">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-black uppercase tracking-wider text-[#107C41] bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">
+              ${level.id} • Soal ${qIndex + 1}/${level.questions.length}
+            </span>
+            ${level.lessonCard ? `
+              <button onclick="openStudyCardModal()" class="text-xs font-extrabold text-sky-600 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl active:scale-95">
+                📖 Materi
+              </button>
+            ` : ''}
+          </div>
+          <h2 class="text-lg font-black text-slate-800 leading-snug mb-4">${q.prompt}</h2>
+      `;
+
+      // Render sesuai tipe soal
+      if (q.type === 'multiple_choice' || q.type === 'fill_blank') {
+        if (q.formulaTemplate) {
+          html += `
+            <div class="bg-slate-900 text-emerald-400 font-mono font-bold text-base p-4 rounded-2xl mb-4 text-center shadow-inner">
+              ${q.formulaTemplate}
+            </div>`;
+        }
+        html += `<div class="space-y-2.5">`;
+        q.options.forEach((opt, idx) => {
+          const isSelected = activeSession.selectedOptionIdx === idx;
+          html += `
+            <button onclick="selectMCQOption(${idx})"
+                    id="mcq-opt-${idx}"
+                    class="btn-duo w-full text-left p-4 rounded-2xl border-2 border-b-4 font-bold text-sm transition flex items-center gap-3 ${isSelected ? 'border-[#1CB0F6] bg-sky-50 text-sky-900' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+              <span class="w-7 h-7 rounded-xl border-2 flex items-center justify-center font-black text-xs shrink-0 ${isSelected ? 'border-[#1CB0F6] bg-[#1CB0F6] text-white' : 'border-slate-200 text-slate-400'}">
+                ${String.fromCharCode(65 + idx)}
+              </span>
+              <span>${opt.text}</span>
+            </button>`;
+        });
+        html += `</div>`;
+      } else if (q.type === 'cell_select') {
+        html += renderMiniGridHTML(q.grid, null, activeSession.selectedCell, true);
+        html += `<p class="text-xs text-center font-extrabold text-slate-400 mt-3">👆 Ketuk salah satu sel di tabel atas</p>`;
+      } else if (q.type === 'formula_builder') {
+        html += renderMiniGridHTML(q.grid, q.targetCell, null, false);
+
+        // Formula Input Bar Live
+        html += `
+          <div class="mt-4 bg-slate-50 border-2 border-emerald-500 rounded-2xl p-2.5 flex items-center gap-2 shadow-xs">
+            <span class="font-mono font-black text-xs bg-[#107C41] text-white px-2 py-1 rounded-lg">${q.targetCell}</span>
+            <span class="font-mono font-bold text-slate-400">fx</span>
+            <input id="lesson-formula-input"
+                   type="text"
+                   value="${activeSession.userFormula.replace(/"/g, '&quot;')}"
+                   oninput="activeSession.userFormula = this.value"
+                   placeholder="Ketuk tombol rumus di bawah..."
+                   class="flex-1 bg-transparent font-mono font-bold text-sm text-slate-900 outline-none" />
+            <button onclick="backspaceFormula()" class="px-2 py-1 bg-slate-200 rounded-lg text-xs font-black text-slate-600 active:scale-95">⌫</button>
+          </div>
+
+          <!-- Formula Chip Keyboard (Ramah Layar Sentuh Android) -->
+          <div class="mt-3 flex flex-wrap gap-2">
+            ${q.chips.map(chip => `
+              <button onclick='appendFormulaChip(${JSON.stringify(chip)})'
+                      class="btn-duo font-mono font-bold text-xs bg-white border-2 border-b-4 border-slate-200 hover:border-emerald-400 text-slate-800 px-3 py-2 rounded-xl">
+                ${chip}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (q.type === 'pivot_builder') {
+        // Tampilkan Dataset Sumber & Konfigurator Pivot Table Interaktif
+        html += `
+          <div class="mb-3">
+            <div class="text-[11px] font-black uppercase text-slate-400 mb-1">1. Tabel Data Sumber (Source Data):</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-300">
+              <table class="w-full text-xs border-collapse">
+                <thead>
+                  <tr class="bg-emerald-700 text-white font-bold">
+                    ${Object.keys(q.dataset[0]).map(k => `<th class="px-2.5 py-1.5 text-left border border-emerald-600">${k}</th>`).join('')}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${q.dataset.map(row => `
+                    <tr class="bg-white even:bg-slate-50">
+                      ${Object.values(row).map(v => `<td class="px-2.5 py-1 border border-slate-200 font-mono ${typeof v==='number'?'text-right':''}">${typeof v==='number'?v.toLocaleString('id-ID'):v}</td>`).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel PivotTable Fields -->
+          <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 mb-3">
+            <div class="text-[11px] font-black uppercase text-purple-800 mb-2">2. Atur Area PivotTable Fields:</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-black text-purple-700 mb-1">ROWS (Baris)</label>
+                <select onchange="updateLessonPivot('rows', this.value)" class="w-full text-xs font-bold bg-white border border-purple-300 rounded-xl p-2">
+                  <option value="">- Pilih -</option>
+                  ${q.availableFields.map(f => `<option value="${f}" ${activeSession.pivotState.rows===f?'selected':''}>${f}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-black text-sky-700 mb-1">COLUMNS (Kolom)</label>
+                <select onchange="updateLessonPivot('columns', this.value)" class="w-full text-xs font-bold bg-white border border-sky-300 rounded-xl p-2">
+                  <option value="">- Kosong -</option>
+                  ${q.availableFields.map(f => `<option value="${f}" ${activeSession.pivotState.columns===f?'selected':''}>${f}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-black text-emerald-700 mb-1">VALUES (Σ)</label>
+                <select onchange="updateLessonPivot('values', this.value)" class="w-full text-xs font-bold bg-white border border-emerald-300 rounded-xl p-2">
+                  <option value="">- Pilih -</option>
+                  ${q.availableFields.map(f => `<option value="${f}" ${activeSession.pivotState.values===f?'selected':''}>Sum ${f}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Output Pivot Table -->
+          <div class="bg-white border-2 border-slate-200 rounded-2xl p-3">
+            <div class="text-[11px] font-black uppercase text-slate-500 mb-1.5">3. Pratinjau Hasil Pivot Table:</div>
+            ${buildDynamicPivotHTML(q.dataset, activeSession.pivotState.rows, activeSession.pivotState.columns, activeSession.pivotState.values)}
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      body.innerHTML = html;
+    }
+
+    function renderMiniGridHTML(grid, targetCellRef, selectedCellRef, clickable) {
+      const maxCols = grid[0].length;
+      const colLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+      let html = `
+        <div class="overflow-x-auto rounded-2xl border-2 border-slate-300 shadow-xs">
+          <table class="w-full excel-grid-table border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-500 text-xs font-black">
+                <th class="w-8 py-1.5"></th>
+                ${Array.from({ length: maxCols }).map((_, i) => `<th class="py-1.5">${colLetters[i]}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      grid.forEach((row, rIdx) => {
+        html += `<tr><th class="bg-slate-100 text-slate-500 text-xs font-bold py-2 text-center">${rIdx + 1}</th>`;
+        row.forEach((val, cIdx) => {
+          const ref = `${colLetters[cIdx]}${rIdx + 1}`;
+          const isTarget = targetCellRef === ref;
+          const isSelected = selectedCellRef === ref;
+          const isNum = typeof val === 'number';
+          html += `
+            <td ${clickable ? `onclick="selectGridCell('${ref}')"` : ''}
+                class="px-2.5 py-2 text-xs font-mono transition ${clickable ? 'cursor-pointer active:bg-emerald-100' : ''} ${isTarget ? 'excel-cell-target font-black text-sky-700' : ''} ${isSelected ? 'excel-cell-selected font-black text-emerald-900' : 'bg-white text-slate-800'} ${isNum ? 'text-right' : 'text-left'}">
+              ${isNum ? val.toLocaleString('id-ID') : val}
+            </td>`;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+      return html;
+    }
+
+    // Builder HTML Dinamis untuk Pivot Table (1D maupun 2D Cross-Tab)
+    function buildDynamicPivotHTML(dataset, rowField, colField, valField) {
+      if (!rowField || !valField) {
+        return `<div class="text-xs text-slate-400 italic py-4 text-center">Pilih minimal field untuk <b>Rows</b> dan <b>Values</b> untuk melihat ringkasan Pivot Table...</div>`;
+      }
+
+      const rowKeys = [...new Set(dataset.map(d => d[rowField]))];
+      const colKeys = colField ? [...new Set(dataset.map(d => d[colField]))] : [];
+
+      if (!colField) {
+        let grandTotal = 0;
+        const rowsHtml = rowKeys.map(rk => {
+          const sum = dataset
+            .filter(d => d[rowField] === rk)
+            .reduce((acc, cur) => acc + (Number(cur[valField]) || 0), 0);
+          grandTotal += sum;
+          return `
+            <tr class="bg-white border-b border-slate-200">
+              <td class="px-3 py-1.5 font-bold text-slate-700">${rk}</td>
+              <td class="px-3 py-1.5 font-mono text-right font-bold text-slate-900">${sum.toLocaleString('id-ID')}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+          <table class="w-full text-xs border border-slate-300 rounded-lg overflow-hidden">
+            <thead>
+              <tr class="bg-slate-200 text-slate-700 font-black">
+                <th class="px-3 py-1.5 text-left">${rowField}</th>
+                <th class="px-3 py-1.5 text-right">Sum of ${valField}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+              <tr class="bg-emerald-50 font-black text-emerald-900">
+                <td class="px-3 py-1.5">Grand Total</td>
+                <td class="px-3 py-1.5 font-mono text-right">${grandTotal.toLocaleString('id-ID')}</td>
+              </tr>
+            </tbody>
+          </table>`;
+      } else {
+        // 2D Pivot Table (Rows x Columns)
+        let grandTotal = 0;
+        const bodyRows = rowKeys.map(rk => {
+          let rowSum = 0;
+          const cells = colKeys.map(ck => {
+            const val = dataset
+              .filter(d => d[rowField] === rk && d[colField] === ck)
+              .reduce((acc, cur) => acc + (Number(cur[valField]) || 0), 0);
+            rowSum += val;
+            return `<td class="px-2 py-1.5 font-mono text-right border border-slate-200">${val ? val.toLocaleString('id-ID') : 0}</td>`;
+          }).join('');
+          grandTotal += rowSum;
+          return `
+            <tr class="bg-white">
+              <td class="px-2.5 py-1.5 font-bold text-slate-700 border border-slate-200">${rk}</td>
+              ${cells}
+              <td class="px-2.5 py-1.5 font-mono text-right font-black bg-slate-50 border border-slate-200">${rowSum.toLocaleString('id-ID')}</td>
+            </tr>`;
+        }).join('');
+
+        return `
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs border-collapse border border-slate-300">
+              <thead>
+                <tr class="bg-slate-200 text-slate-700 font-black">
+                  <th class="px-2.5 py-1.5 text-left border border-slate-300">${rowField} \\ ${colField}</th>
+                  ${colKeys.map(ck => `<th class="px-2 py-1.5 text-right border border-slate-300">${ck}</th>`).join('')}
+                  <th class="px-2.5 py-1.5 text-right border border-slate-300">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bodyRows}
+                <tr class="bg-emerald-50 font-black text-emerald-900">
+                  <td class="px-2.5 py-1.5 border border-slate-300" colspan="${colKeys.length + 1}">Grand Total</td>
+                  <td class="px-2.5 py-1.5 font-mono text-right border border-slate-300">${grandTotal.toLocaleString('id-ID')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>`;
+      }
+    }
+
+    function selectMCQOption(idx) {
+      if (activeSession.isAnswered) return;
+      SoundFX.tap();
+      activeSession.selectedOptionIdx = idx;
+      renderCurrentQuestion();
+    }
+
+    function selectGridCell(cellRef) {
+      if (activeSession.isAnswered) return;
+      SoundFX.tap();
+      activeSession.selectedCell = cellRef;
+      renderCurrentQuestion();
+    }
+
+    function appendFormulaChip(chip) {
+      if (activeSession.isAnswered) return;
+      SoundFX.tap();
+      activeSession.userFormula += chip;
+      const inp = document.getElementById('lesson-formula-input');
+      if (inp) inp.value = activeSession.userFormula;
+    }
+
+    function backspaceFormula() {
+      if (activeSession.isAnswered) return;
+      SoundFX.tap();
+      activeSession.userFormula = activeSession.userFormula.slice(0, -1);
+      const inp = document.getElementById('lesson-formula-input');
+      if (inp) inp.value = activeSession.userFormula;
+    }
+
+    function updateLessonPivot(zone, val) {
+      if (activeSession.isAnswered) return;
+      SoundFX.tap();
+      activeSession.pivotState[zone] = val;
+      renderCurrentQuestion();
+    }
+
+    function useHint() {
+      const q = activeSession.level.questions[activeSession.qIndex];
+      SoundFX.tap();
+      showInfoModal("💡 Petunjuk Pintar", q.tip || "Perhatikan struktur argumen rumus dan referensi sel pada tabel.");
+    }
+
+    function handlePrimaryLessonAction() {
+      if (activeSession.showingLessonCard) {
+        SoundFX.tap();
+        activeSession.showingLessonCard = false;
+        renderCurrentQuestion();
+        return;
+      }
+
+      if (activeSession.isAnswered) {
+        // Lanjut ke soal berikutnya atau selesaikan level
+        activeSession.qIndex++;
+        activeSession.userFormula = "";
+        activeSession.selectedOptionIdx = null;
+        activeSession.selectedCell = null;
+        activeSession.pivotState = { rows: "", columns: "", values: "" };
+
+        if (activeSession.qIndex >= activeSession.level.questions.length) {
+          completeActiveLevel();
+        } else {
+          renderCurrentQuestion();
+        }
+        return;
+      }
+
+      // Evaluasi Jawaban
+      const q = activeSession.level.questions[activeSession.qIndex];
+      let correct = false;
+
+      if (q.type === 'multiple_choice' || q.type === 'fill_blank') {
+        if (activeSession.selectedOptionIdx === null) {
+          openToast("Pilih salah satu jawaban dulu ya!");
+          return;
+        }
+        correct = Boolean(q.options[activeSession.selectedOptionIdx].correct);
+      } else if (q.type === 'cell_select') {
+        if (!activeSession.selectedCell) {
+          openToast("Ketuk salah satu sel pada tabel dulu!");
+          return;
+        }
+        correct = activeSession.selectedCell.toUpperCase() === q.targetCell.toUpperCase();
+      } else if (q.type === 'formula_builder') {
+        const raw = activeSession.userFormula.trim();
+        if (!raw) {
+          openToast("Susun rumus Excel terlebih dahulu!");
+          return;
+        }
+        const evaluated = evaluateExcelFormula(raw, q.grid);
+        const upperFormula = raw.replace(/\s+/g, '').toUpperCase();
+        const hasRequiredTokens = (q.mustContain || []).every(tok =>
+          upperFormula.includes(tok.replace(/\s+/g, '').toUpperCase())
+        );
+        const valueMatches = String(evaluated).toLowerCase() === String(q.expectedValue).toLowerCase();
+        correct = hasRequiredTokens && valueMatches;
+      } else if (q.type === 'pivot_builder') {
+        const ps = activeSession.pivotState;
+        const tc = q.targetConfig;
+        correct = (ps.rows === tc.rows) && (ps.columns === tc.columns) && (ps.values === tc.values);
+      }
+
+      activeSession.isAnswered = true;
+      activeSession.isCorrect = correct;
+
+      const footer = document.getElementById('lesson-footer');
+      const banner = document.getElementById('feedback-banner');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const desc = document.getElementById('feedback-desc');
+      const btnCheck = document.getElementById('btn-check-answer');
+      document.getElementById('btn-hint').classList.add('hidden');
+      banner.classList.remove('hidden');
+
+      if (correct) {
+        SoundFX.correct();
+        footer.className = 'fixed bottom-0 w-full max-w-md bg-lime-100 border-t-2 border-lime-300 p-4 z-50';
+        icon.className = 'w-8 h-8 rounded-full bg-[#58CC02] flex items-center justify-center font-black text-white shrink-0 mt-0.5';
+        icon.textContent = '✓';
+        title.className = 'font-black text-base text-lime-900';
+        title.textContent = 'Tepat Sekali!';
+        desc.className = 'text-xs font-bold text-lime-800 mt-0.5 leading-relaxed';
+        desc.textContent = q.explanation;
+
+        btnCheck.textContent = 'LANJUTKAN';
+        btnCheck.className = 'btn-duo flex-1 py-3.5 rounded-2xl bg-[#58CC02] text-white border-b-4 border-[#46A302] font-black text-base tracking-wide uppercase';
+      } else {
+        SoundFX.wrong();
+        userState.hearts = Math.max(0, userState.hearts - 1);
+        saveState();
+        document.getElementById('lesson-hearts').textContent = userState.hearts;
+
+        footer.className = 'fixed bottom-0 w-full max-w-md bg-rose-100 border-t-2 border-rose-300 p-4 z-50 animate-shake';
+        icon.className = 'w-8 h-8 rounded-full bg-[#FF4B4B] flex items-center justify-center font-black text-white shrink-0 mt-0.5';
+        icon.textContent = '✕';
+        title.className = 'font-black text-base text-rose-900';
+        title.textContent = 'Kurang Tepat!';
+        desc.className = 'text-xs font-bold text-rose-800 mt-0.5 leading-relaxed';
+        desc.textContent = q.explanation;
+
+        if (userState.hearts === 0) {
+          btnCheck.textContent = 'NYAWA HABIS';
+          btnCheck.className = 'btn-duo flex-1 py-3.5 rounded-2xl bg-[#FF4B4B] text-white border-b-4 border-[#EA2B2B] font-black text-base tracking-wide uppercase';
+          btnCheck.onclick = () => {
+            closeLessonOverlay();
+            openShopModal();
+          };
+        } else {
+          btnCheck.textContent = 'MENGERTI';
+          btnCheck.className = 'btn-duo flex-1 py-3.5 rounded-2xl bg-[#FF4B4B] text-white border-b-4 border-[#EA2B2B] font-black text-base tracking-wide uppercase';
+        }
+      }
+    }
+
+    function completeActiveLevel() {
+      SoundFX.levelComplete();
+      const lvl = activeSession.level;
+      const isFirstTime = !userState.completedLevels.includes(lvl.id);
+      if (isFirstTime) {
+        userState.completedLevels.push(lvl.id);
+      }
+      const gainedXP = isFirstTime ? lvl.xpReward : Math.round(lvl.xpReward / 2);
+      const gainedGems = isFirstTime ? 15 : 5;
+      userState.xp += gainedXP;
+      userState.gems += gainedGems;
+      saveState();
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      document.getElementById('lesson-footer').classList.add('hidden');
+
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = `
+        <div class="flex flex-col items-center justify-center text-center py-8 animate-pop">
+          <div class="text-6xl mb-3 animate-bounce">🎉</div>
+          <h2 class="text-2xl font-black text-amber-500">Level Selesai!</h2>
+          <p class="text-sm font-bold text-slate-600 mt-1">${lvl.title}</p>
+
+          <div class="grid grid-cols-2 gap-3 w-full max-w-xs mt-6">
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-amber-700 uppercase">Total XP</div>
+              <div class="text-2xl font-black text-amber-500 mt-1">+${gainedXP} ⚡</div>
+            </div>
+            <div class="bg-sky-50 border-2 border-sky-300 rounded-2xl p-3">
+              <div class="text-xs font-extrabold text-sky-700 uppercase">Permata</div>
+              <div class="text-2xl font-black text-sky-500 mt-1">+${gainedGems} 💎</div>
+            </div>
+          </div>
+
+          <button onclick="finishAndReturnHome()" class="btn-duo w-full max-w-xs mt-8 py-4 rounded-2xl bg-[#58CC02] text-white border-b-4 border-[#46A302] font-black text-base uppercase tracking-wider shadow-md">
+            LANJUT BELAJAR
+          </button>
+        </div>
+      `;
+    }
+
+    function finishAndReturnHome() {
+      SoundFX.tap();
+      document.getElementById('lesson-footer').classList.remove('hidden');
+      // Restore default onclick handler
+      document.getElementById('btn-check-answer').onclick = handlePrimaryLessonAction;
+      closeLessonOverlay();
+      switchTab('learn');
+    }
+
+    function closeLessonOverlay() {
+      document.getElementById('lesson-overlay').classList.add('hidden');
+    }
+
+    function confirmExitLesson() {
+      showModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">🤔</div>
+          <h3 class="font-black text-lg text-slate-800">Keluar dari Pelajaran?</h3>
+          <p class="text-xs text-slate-500 font-semibold mt-1">Progres soal di sesi ini tidak akan tersimpan.</p>
+          <div class="flex flex-col gap-2 mt-5">
+            <button onclick="closeModal()" class="btn-duo w-full py-3 rounded-2xl bg-[#1CB0F6] text-white border-b-4 border-[#1899D6] font-black text-sm">LANJUTKAN BELAJAR</button>
+            <button onclick="closeModal(); closeLessonOverlay();" class="w-full py-2.5 rounded-2xl text-rose-500 font-extrabold text-sm">Keluar Saja</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 8. MODAL, TOAST & TOKO PERMATA (REFILL HEARTS)
+    // =========================================================================
+    function showModal(innerHtml) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = innerHtml;
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function showInfoModal(title, desc) {
+      showModal(`
+        <div class="text-center">
+          <h3 class="font-black text-lg text-slate-800">${title}</h3>
+          <p class="text-xs text-slate-600 font-semibold mt-2 leading-relaxed">${desc}</p>
+          <button onclick="closeModal()" class="btn-duo w-full mt-5 py-3 rounded-2xl bg-[#58CC02] text-white border-b-4 border-[#46A302] font-black text-sm">MENGERTI</button>
+        </div>
+      `);
+    }
+
+    function openShopModal() {
+      showModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-1">❤️</div>
+          <h3 class="font-black text-lg text-slate-800">Isi Ulang Nyawa</h3>
+          <p class="text-xs text-slate-500 font-semibold mt-1">Nyawa saat ini: <b>${userState.hearts}/5</b> • Permata: <b>${userState.gems} 💎</b></p>
+          <div class="mt-4 space-y-2.5">
+            <button onclick="refillHeartsWithGems()" class="btn-duo w-full py-3 px-4 rounded-2xl bg-rose-500 text-white border-b-4 border-rose-700 font-black text-sm flex items-center justify-between">
+              <span>Pulihkan Penuh (5 ❤️)</span>
+              <span class="bg-white/20 px-2.5 py-0.5 rounded-xl">30 💎</span>
+            </button>
+            <button onclick="freePracticeRefill()" class="btn-duo w-full py-3 px-4 rounded-2xl bg-emerald-50 text-emerald-800 border-2 border-b-4 border-emerald-200 font-black text-sm flex items-center justify-between">
+              <span>Latihan Gratis (+2 ❤️)</span>
+              <span class="text-xs font-extrabold text-emerald-600">GRATIS</span>
+            </button>
+          </div>
+          <button onclick="closeModal()" class="mt-4 text-xs font-extrabold text-slate-400">Tutup</button>
+        </div>
+      `);
+    }
+
+    function refillHeartsWithGems() {
+      if (userState.hearts >= 5) {
+        openToast("Nyawamu sudah penuh (5/5)!");
+        closeModal();
+        return;
+      }
+      if (userState.gems < 30) {
+        openToast("Permata belum cukup! Gunakan Latihan Gratis.");
+        return;
+      }
+      userState.gems -= 30;
+      userState.hearts = 5;
+      saveState();
+      SoundFX.correct();
+      closeModal();
+      openToast("Nyawa pulih penuh 5/5! ❤️");
+    }
+
+    function freePracticeRefill() {
+      userState.hearts = Math.min(5, userState.hearts + 2);
+      saveState();
+      SoundFX.correct();
+      closeModal();
+      openToast("Kamu mendapat +2 Nyawa Gratis! ❤️");
+    }
+
+    function confirmResetProgress() {
+      showModal(`
+        <div class="text-center">
+          <div class="text-4xl mb-2">⚠️</div>
+          <h3 class="font-black text-lg text-slate-800">Reset Semua Progres?</h3>
+          <p class="text-xs text-slate-500 font-semibold mt-1">Semua XP, level lulus, dan permata akan kembali ke awal.</p>
+          <div class="flex gap-2 mt-5">
+            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 text-slate-700 font-extrabold text-xs">Batal</button>
+            <button onclick="executeResetProgress()" class="flex-1 py-3 rounded-2xl bg-rose-500 text-white font-black text-xs">Ya, Reset</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      userState.xp = 0;
+      userState.gems = 100;
+      userState.hearts = 5;
+      userState.completedLevels = [];
+      saveState();
+      closeModal();
+      switchTab('learn');
+      openToast("Progres berhasil direset!");
+    }
+
+    let toastTimer = null;
+    function openToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 9. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateHUD();
+      switchTab(userState.activeTab || 'learn');
+    });
+  </script>
+</body>
+</html>

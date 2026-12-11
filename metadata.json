@@ -1,0 +1,6 @@
+{
+  "name": "ExcelLingo",
+  "description": "Game belajar Microsoft Excel interaktif dari nol hingga mahir Pivot Table dengan simulator rumus langsung.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
